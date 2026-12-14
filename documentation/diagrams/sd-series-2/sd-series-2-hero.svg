@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow-cyan" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,1 L9,5 L0,9 Z" fill="#34D5EB"/>
+    </marker>
+    <marker id="arrow-amber" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,1 L9,5 L0,9 Z" fill="#F59E0B"/>
+    </marker>
+    <marker id="arrow-slate" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,1 L9,5 L0,9 Z" fill="#64748B"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1920" height="1080" fill="#0D1B2A"/>
+  <rect x="28" y="28" width="1864" height="1024" rx="12" fill="none" stroke="#1E3A5F" stroke-width="2"/>
+
+  <!-- Header -->
+  <text x="72" y="88" fill="#34D5EB" font-size="18" font-weight="700" letter-spacing="2">SYSTEM DESIGN SERIES II / ARCHITECTURAL ARCHETYPES CATALOG &amp; DERIVATION</text>
+  <text x="72" y="142" fill="#F8FAFC" font-size="44" font-weight="700">Recognition vs. Derivation: From Invariants to the 14 Archetypes</text>
+  <text x="72" y="180" fill="#94A3B8" font-size="21">Use heuristic recognition to nominate candidates; use first-principles derivation and reverse failure audits to prove correctness.</text>
+  <line x1="72" y1="206" x2="1848" y2="206" stroke="#1E3A5F" stroke-width="1.5"/>
+
+  <!-- TOP BAND: Dual Reasoning Paths (y=232..470) -->
+  <!-- Left Box: Heuristic Recognition -->
+  <rect x="72" y="232" width="540" height="236" rx="10" fill="#13263A" stroke="#F59E0B" stroke-width="1.8"/>
+  <text x="98" y="268" fill="#F59E0B" font-size="16" font-weight="700" letter-spacing="1.4">PATH A · HEURISTIC RECOGNITION (FAST NOMINATION)</text>
+  <text x="98" y="302" fill="#F1F5F9" font-size="22" font-weight="700">Workload Cue → Candidate Archetype</text>
+  <text x="98" y="338" fill="#CBD5E1" font-size="17">• Large immutable blobs → Archetype I (Object Storage)</text>
+  <text x="98" y="368" fill="#CBD5E1" font-size="17">• Finite contested seats → Archetype IV (Allocation)</text>
+  <text x="98" y="398" fill="#CBD5E1" font-size="17">• Nearby moving drivers → Archetype IX (Geospatial)</text>
+  <rect x="98" y="418" width="488" height="32" rx="5" fill="#1F2937"/>
+  <text x="112" y="439" fill="#FBBF24" font-size="15" font-weight="600">Risk if used alone: over-engineering &amp; unverified failure seams</text>
+
+  <!-- Right Box: First-Principles Derivation -->
+  <rect x="652" y="232" width="1196" height="236" rx="10" fill="#13263A" stroke="#34D5EB" stroke-width="1.8"/>
+  <text x="680" y="268" fill="#34D5EB" font-size="16" font-weight="700" letter-spacing="1.4">PATH B · FIRST-PRINCIPLES DERIVATION &amp; REVERSE FAILURE AUDIT (PROOF OF CORRECTNESS)</text>
+
+  <!-- Derivation Pipeline Nodes -->
+  <rect x="680" y="294" width="196" height="90" rx="8" fill="#1A324B" stroke="#34D5EB" stroke-width="1.4"/>
+  <text x="778" y="326" text-anchor="middle" fill="#34D5EB" font-size="14" font-weight="700">STEP 1</text>
+  <text x="778" y="352" text-anchor="middle" fill="#F8FAFC" font-size="18" font-weight="700">Problem Signature</text>
+  <text x="778" y="374" text-anchor="middle" fill="#94A3B8" font-size="14">R/W skew · latency · size</text>
+
+  <line x1="876" y1="339" x2="914" y2="339" stroke="#34D5EB" stroke-width="2" marker-end="url(#arrow-cyan)"/>
+
+  <rect x="918" y="294" width="196" height="90" rx="8" fill="#1A324B" stroke="#34D5EB" stroke-width="1.4"/>
+  <text x="1016" y="326" text-anchor="middle" fill="#34D5EB" font-size="14" font-weight="700">STEP 2</text>
+  <text x="1016" y="352" text-anchor="middle" fill="#F8FAFC" font-size="18" font-weight="700">Invariants</text>
+  <text x="1016" y="374" text-anchor="middle" fill="#94A3B8" font-size="14">Safety · liveness · bounds</text>
+
+  <line x1="1114" y1="339" x2="1152" y2="339" stroke="#34D5EB" stroke-width="2" marker-end="url(#arrow-cyan)"/>
+
+  <rect x="1156" y="294" width="196" height="90" rx="8" fill="#1A324B" stroke="#34D5EB" stroke-width="1.4"/>
+  <text x="1254" y="326" text-anchor="middle" fill="#34D5EB" font-size="14" font-weight="700">STEP 3</text>
+  <text x="1254" y="352" text-anchor="middle" fill="#F8FAFC" font-size="18" font-weight="700">Minimal Mechanisms</text>
+  <text x="1254" y="374" text-anchor="middle" fill="#94A3B8" font-size="14">Start-simply gate</text>
+
+  <line x1="1352" y1="339" x2="1390" y2="339" stroke="#34D5EB" stroke-width="2" marker-end="url(#arrow-cyan)"/>
+
+  <rect x="1394" y="294" width="196" height="90" rx="8" fill="#1A324B" stroke="#34D5EB" stroke-width="1.4"/>
+  <text x="1492" y="326" text-anchor="middle" fill="#34D5EB" font-size="14" font-weight="700">STEP 4</text>
+  <text x="1492" y="352" text-anchor="middle" fill="#F8FAFC" font-size="18" font-weight="700">Archetype Structure</text>
+  <text x="1492" y="374" text-anchor="middle" fill="#94A3B8" font-size="14">Control / data boundaries</text>
+
+  <line x1="1590" y1="339" x2="1628" y2="339" stroke="#34D5EB" stroke-width="2" marker-end="url(#arrow-cyan)"/>
+
+  <rect x="1632" y="294" width="190" height="90" rx="8" fill="#1E354D" stroke="#22C55E" stroke-width="1.6"/>
+  <text x="1727" y="326" text-anchor="middle" fill="#4ADE80" font-size="14" font-weight="700">STEP 5</text>
+  <text x="1727" y="352" text-anchor="middle" fill="#F8FAFC" font-size="18" font-weight="700">Reverse Audit</text>
+  <text x="1727" y="374" text-anchor="middle" fill="#94A3B8" font-size="14">Partitions · GC · skew</text>
+
+  <!-- Reverse Feedback Arrow -->
+  <path d="M 1727 384 L 1727 428 L 778 428 L 778 390" fill="none" stroke="#F59E0B" stroke-width="1.8" stroke-dasharray="7,5" marker-end="url(#arrow-amber)"/>
+  <rect x="1032" y="413" width="448" height="30" rx="4" fill="#13263A"/>
+  <text x="1256" y="433" text-anchor="middle" fill="#FBBF24" font-size="14" font-weight="600">Falsify against split-brain, stale leases &amp; compaction stalls</text>
+
+  <!-- Connector Arrow from Path A to Path B -->
+  <line x1="612" y1="350" x2="646" y2="350" stroke="#F59E0B" stroke-width="2.2" marker-end="url(#arrow-amber)"/>
+
+  <!-- MIDDLE BAND: The 14 Established Archetypes Mapped by 7 Root Domains (y=496..826) -->
+  <rect x="72" y="496" width="1776" height="330" rx="10" fill="#102133" stroke="#1E3A5F" stroke-width="1.6"/>
+  <text x="98" y="530" fill="#34D5EB" font-size="16" font-weight="700" letter-spacing="1.4">THE 14 ESTABLISHED ARCHITECTURAL ARCHETYPES ANCHORED ACROSS THE 7 ROOT DOMAINS</text>
+
+  <!-- Row 1 of Domain Cards (4 cards) -->
+  <!-- Domain I -->
+  <rect x="98" y="548" width="414" height="122" rx="8" fill="#162C44" stroke="#2B4C70" stroke-width="1.2"/>
+  <text x="116" y="574" fill="#34D5EB" font-size="14" font-weight="700">DOMAIN I · DATA STORAGE &amp; ORGANIZATION</text>
+  <text x="116" y="604" fill="#F8FAFC" font-size="17" font-weight="700">I. Large Object Storage &amp; Distribution</text>
+  <text x="116" y="624" fill="#94A3B8" font-size="14">CAS · Merkle manifests · presigned byte-ranges</text>
+  <text x="116" y="652" fill="#F8FAFC" font-size="17" font-weight="700">XIV. Hierarchical Namespace &amp; Metadata</text>
+
+  <!-- Domain II -->
+  <rect x="534" y="548" width="424" height="122" rx="8" fill="#162C44" stroke="#2B4C70" stroke-width="1.2"/>
+  <text x="552" y="574" fill="#34D5EB" font-size="14" font-weight="700">DOMAIN II · DATA MOVEMENT &amp; TRANSFORMATION</text>
+  <text x="552" y="604" fill="#F8FAFC" font-size="17" font-weight="700">II. High-Write Ingestion &amp; Logs</text>
+  <text x="552" y="630" fill="#F8FAFC" font-size="17" font-weight="700">III. Aggregation &amp; Derived Views</text>
+  <text x="552" y="656" fill="#F8FAFC" font-size="17" font-weight="700">V. Fan-Out &amp; Information Distribution</text>
+
+  <!-- Domain III -->
+  <rect x="980" y="548" width="414" height="122" rx="8" fill="#162C44" stroke="#2B4C70" stroke-width="1.2"/>
+  <text x="998" y="574" fill="#34D5EB" font-size="14" font-weight="700">DOMAIN III · STATE &amp; COORDINATION</text>
+  <text x="998" y="604" fill="#F8FAFC" font-size="17" font-weight="700">IV. Contended Resource Allocation</text>
+  <text x="998" y="624" fill="#94A3B8" font-size="14">Atomic CAS · leases · monotonic fencing tokens</text>
+  <text x="998" y="652" fill="#F8FAFC" font-size="17" font-weight="700">VI. Partitioned &amp; Replicated State</text>
+
+  <!-- Domain IV -->
+  <rect x="1416" y="548" width="406" height="122" rx="8" fill="#162C44" stroke="#2B4C70" stroke-width="1.2"/>
+  <text x="1434" y="574" fill="#34D5EB" font-size="14" font-weight="700">DOMAIN IV · EXECUTION &amp; RESOURCES</text>
+  <text x="1434" y="604" fill="#F8FAFC" font-size="17" font-weight="700">VII. Durable Workflow &amp; Orchestration</text>
+  <text x="1434" y="624" fill="#94A3B8" font-size="14">Sagas · outbox · deterministic replay</text>
+  <text x="1434" y="652" fill="#F8FAFC" font-size="17" font-weight="700">XII. Scheduling &amp; Resource Placement</text>
+
+  <!-- Row 2 of Domain Cards (3 cards) -->
+  <!-- Domain V -->
+  <rect x="98" y="688" width="554" height="118" rx="8" fill="#162C44" stroke="#2B4C70" stroke-width="1.2"/>
+  <text x="116" y="714" fill="#34D5EB" font-size="14" font-weight="700">DOMAIN V · COMMUNICATION &amp; INTERACTION</text>
+  <text x="116" y="746" fill="#F8FAFC" font-size="18" font-weight="700">VIII. Real-Time Synchronization &amp; Collaboration</text>
+  <text x="116" y="772" fill="#94A3B8" font-size="14">OT · CRDTs · state vectors · fenced WebSocket rooms</text>
+  <text x="116" y="794" fill="#94A3B8" font-size="14">Invariant: Strong eventual convergence &amp; causal order</text>
+
+  <!-- Domain VI -->
+  <rect x="674" y="688" width="582" height="118" rx="8" fill="#162C44" stroke="#2B4C70" stroke-width="1.2"/>
+  <text x="692" y="714" fill="#34D5EB" font-size="14" font-weight="700">DOMAIN VI · INFORMATION RETRIEVAL &amp; DISCOVERY</text>
+  <text x="692" y="742" fill="#F8FAFC" font-size="16" font-weight="700">IX. Geospatial Indexing &amp; Routing  (S2/H3 · Contraction Hierarchies)</text>
+  <text x="692" y="768" fill="#F8FAFC" font-size="16" font-weight="700">X. Search &amp; Information Retrieval  (Inverted Index · FST · HNSW)</text>
+  <text x="692" y="794" fill="#F8FAFC" font-size="16" font-weight="700">XI. Graph Relationships &amp; Traversal  (CSR · Bidirectional BFS)</text>
+
+  <!-- Domain VII -->
+  <rect x="1278" y="688" width="544" height="118" rx="8" fill="#162C44" stroke="#2B4C70" stroke-width="1.2"/>
+  <text x="1296" y="714" fill="#34D5EB" font-size="14" font-weight="700">DOMAIN VII · COMPUTATION &amp; OPTIMIZATION</text>
+  <text x="1296" y="746" fill="#F8FAFC" font-size="18" font-weight="700">XIII. Distributed Computation &amp; Analytics</text>
+  <text x="1296" y="772" fill="#94A3B8" font-size="14">DAG stage fusion · broadcast/shuffle joins · key salting · atomic sinks</text>
+  <text x="1296" y="794" fill="#94A3B8" font-size="14">Invariant: Deterministic lineage &amp; idempotent commits</text>
+
+  <!-- BOTTOM BAND: 5-Gate Candidate Evaluation Pipeline (y=850..1000) -->
+  <rect x="72" y="850" width="1776" height="148" rx="10" fill="#13263A" stroke="#2B4C70" stroke-width="1.6"/>
+  <text x="98" y="882" fill="#34D5EB" font-size="16" font-weight="700" letter-spacing="1.4">CANDIDATE ARCHETYPE GATING PIPELINE (17 EXTENSIONS EVALUATED → 15 RETAINED AS MECHANISMS/SUB-PATTERNS · 2 FOR FUTURE AUDIT)</text>
+
+  <!-- 5 Gate Pills -->
+  <rect x="98" y="902" width="290" height="74" rx="7" fill="#1A324B" stroke="#34D5EB" stroke-width="1.2"/>
+  <text x="243" y="928" text-anchor="middle" fill="#34D5EB" font-size="13" font-weight="700">GATE 1</text>
+  <text x="243" y="950" text-anchor="middle" fill="#F8FAFC" font-size="16" font-weight="700">Distinct Invariant Space</text>
+  <text x="243" y="968" text-anchor="middle" fill="#94A3B8" font-size="13">Not a tuning of existing I–XIV</text>
+
+  <line x1="388" y1="939" x2="420" y2="939" stroke="#34D5EB" stroke-width="1.8" marker-end="url(#arrow-cyan)"/>
+
+  <rect x="424" y="902" width="290" height="74" rx="7" fill="#1A324B" stroke="#34D5EB" stroke-width="1.2"/>
+  <text x="569" y="928" text-anchor="middle" fill="#34D5EB" font-size="13" font-weight="700">GATE 2</text>
+  <text x="569" y="950" text-anchor="middle" fill="#F8FAFC" font-size="16" font-weight="700">Non-Reducibility</text>
+  <text x="569" y="968" text-anchor="middle" fill="#94A3B8" font-size="13">Subsystem boundary vs. primitive</text>
+
+  <line x1="714" y1="939" x2="746" y2="939" stroke="#34D5EB" stroke-width="1.8" marker-end="url(#arrow-cyan)"/>
+
+  <rect x="750" y="902" width="290" height="74" rx="7" fill="#1A324B" stroke="#34D5EB" stroke-width="1.2"/>
+  <text x="895" y="928" text-anchor="middle" fill="#34D5EB" font-size="13" font-weight="700">GATE 3</text>
+  <text x="895" y="950" text-anchor="middle" fill="#F8FAFC" font-size="16" font-weight="700">Mechanism Independence</text>
+  <text x="895" y="968" text-anchor="middle" fill="#94A3B8" font-size="13">≥ 2 distinct algorithmic solutions</text>
+
+  <line x1="1040" y1="939" x2="1072" y2="939" stroke="#34D5EB" stroke-width="1.8" marker-end="url(#arrow-cyan)"/>
+
+  <rect x="1076" y="902" width="290" height="74" rx="7" fill="#1A324B" stroke="#34D5EB" stroke-width="1.2"/>
+  <text x="1221" y="928" text-anchor="middle" fill="#34D5EB" font-size="13" font-weight="700">GATE 4</text>
+  <text x="1221" y="950" text-anchor="middle" fill="#F8FAFC" font-size="16" font-weight="700">Cross-Industry Evidence</text>
+  <text x="1221" y="968" text-anchor="middle" fill="#94A3B8" font-size="13">≥ 3 independent production domains</text>
+
+  <line x1="1366" y1="939" x2="1398" y2="939" stroke="#34D5EB" stroke-width="1.8" marker-end="url(#arrow-cyan)"/>
+
+  <rect x="1402" y="902" width="420" height="74" rx="7" fill="#18332E" stroke="#22C55E" stroke-width="1.4"/>
+  <text x="1612" y="928" text-anchor="middle" fill="#4ADE80" font-size="13" font-weight="700">GATE 5 · FALSIFIABLE FAILURE AUDIT</text>
+  <text x="1612" y="950" text-anchor="middle" fill="#F8FAFC" font-size="16" font-weight="700">Promotion Candidates (2 of 17)</text>
+  <text x="1612" y="968" text-anchor="middle" fill="#A7F3D0" font-size="13">Rate Limiting &amp; Admission Control · Edge Traffic Routing</text>
+
+  <!-- Footer -->
+  <text x="72" y="1032" fill="#64748B" font-size="15">wiki.eiakoji.me · System Design Learning Series · Mechanisms follow invariants; start simply until measured load forces complexity.</text>
+</svg>
