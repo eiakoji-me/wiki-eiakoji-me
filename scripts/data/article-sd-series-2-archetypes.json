@@ -1,0 +1,1080 @@
+{
+  "_id": "article-system-design-series-2-archetypes",
+  "_type": "article",
+  "title": "System Design Series II: Architectural Archetypes Catalog & Derivation",
+  "slug": {
+    "_type": "slug",
+    "current": "system-design-series-2-archetypes"
+  },
+  "format": "article",
+  "difficulty": "Advanced",
+  "featured": true,
+  "publishedAt": "2026-12-14T00:00:00.000Z",
+  "readingTime": "28 min read",
+  "summary": "Deriving fourteen recurring architectural archetypes from physical constraints and correctness invariants, contrasting heuristic recognition with first-principles derivation and gating candidate extensions.",
+  "primaryTopic": {
+    "_type": "reference",
+    "_ref": "topic-distributed-systems"
+  },
+  "relatedTopics": [
+    {
+      "_type": "reference",
+      "_ref": "domain-system-design",
+      "_key": "rel-domain-sd"
+    },
+    {
+      "_type": "reference",
+      "_ref": "topic-architectural-patterns",
+      "_key": "rel-topic-ap"
+    }
+  ],
+  "topics": [
+    "System Design",
+    "Distributed Systems",
+    "Architectural Archetypes",
+    "First-Principles Derivation",
+    "Software Architecture"
+  ],
+  "technologies": [
+    "Distributed Systems",
+    "CAS",
+    "LSM-Trees",
+    "Raft",
+    "Sagas",
+    "CRDTs",
+    "S2 / H3 Geometry",
+    "Inverted Indexes",
+    "Spark DAGs"
+  ],
+  "repositoryUrl": "https://github.com/eiakoji-me/wiki-eiakoji-me",
+  "seo": {
+    "_type": "seo",
+    "title": "System Design: Architectural Archetypes Catalog & Derivation",
+    "description": "Deriving the fourteen distributed systems archetypes from constraints and invariants, with failure modes, start-simply baselines, and candidate gating criteria."
+  },
+  "body": [
+    {
+      "_key": "callout-series-2",
+      "_type": "callout",
+      "tone": "series",
+      "title": "System Design Learning Series",
+      "items": [
+        {
+          "_key": "nav-sd-1",
+          "title": "Series I: Classification of Computational Problems",
+          "href": "/articles/system-design-series-1-classification/",
+          "status": "completed"
+        },
+        {
+          "_key": "nav-sd-2",
+          "title": "Series II: Architectural Archetypes Catalog & Derivation",
+          "status": "current"
+        },
+        {
+          "_key": "nav-sd-3",
+          "title": "Series III: Applied System Design Playbook & Exercises",
+          "status": "upcoming"
+        }
+      ]
+    },
+    {
+      "_key": "intro-1",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "intro-1-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "An architectural archetype is a recurring subsystem structure that packages concrete data structures, protocols, and responsibility boundaries to preserve identifiable correctness invariants under stated physical constraints and failure assumptions. Unlike a product blueprint or a vendor stack, an archetype remains invariant when technologies are swapped: replacing Kafka with Redpanda or Kinesis leaves High-Write Ingestion & Logs with the exact same partition-ordering guarantees and hot-key failure modes."
+        }
+      ]
+    },
+    {
+      "_key": "intro-2",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "intro-2-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Series I classified recurring industrial software problems into seven orthogonal root domains. Series II derives the fourteen established architectural archetypes anchored in those domains, establishes the discipline separating heuristic recognition from first-principles derivation, and applies a formal five-gate evaluation pipeline to seventeen candidate extensions."
+        }
+      ]
+    },
+    {
+      "_key": "eq-derivation-chain",
+      "_type": "equation",
+      "latex": "\\text{Problem Signature} \\longrightarrow \\text{Constraints} \\longrightarrow \\text{Invariants} \\longrightarrow \\text{Minimal Mechanisms} \\longrightarrow \\text{Archetype Structure} \\longrightarrow \\text{Reverse Failure Audit}",
+      "caption": "Bidirectional derivation pipeline: construct forward from constraints and invariants, then falsify backward against partitions, clock drift, and load skew."
+    },
+    {
+      "_key": "h2-methodology",
+      "_type": "block",
+      "style": "h2",
+      "children": [
+        {
+          "_key": "h2-methodology-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "1. Recognition vs. Derivation and the Evaluation Standard"
+        }
+      ]
+    },
+    {
+      "_key": "p-rec-1",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-rec-1-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Treating heuristic recognition as a substitute for first-principles derivation is the most reliable way to build brittle distributed systems. Recognition maps surface workload cues to candidate structures—large binary uploads suggest Large Object Storage, concurrent seat claims suggest Contended Resource Allocation, and radial driver lookup suggests Geospatial Indexing. Recognition narrows the design space rapidly, yet it cannot verify whether an invariant actually holds under failure or whether measured workload justifies distributed machinery."
+        }
+      ]
+    },
+    {
+      "_key": "tbl-recognition-vs-derivation",
+      "_type": "table",
+      "caption": "Table 1: Heuristic Recognition vs. First-Principles Derivation",
+      "hasHeaderRow": true,
+      "rows": [
+        {
+          "_key": "rvd-h",
+          "cells": [
+            "Dimension",
+            "Heuristic Recognition",
+            "First-Principles Derivation"
+          ]
+        },
+        {
+          "_key": "rvd-1",
+          "cells": [
+            "Governing Question",
+            "What familiar subsystem does this prompt resemble?",
+            "What must never be violated, and what physical bound breaks a naive design?"
+          ]
+        },
+        {
+          "_key": "rvd-2",
+          "cells": [
+            "Primary Strength",
+            "Rapid candidate nomination and shared engineering vocabulary",
+            "Causal proof of safety and liveness across boundary conditions"
+          ]
+        },
+        {
+          "_key": "rvd-3",
+          "cells": [
+            "Failure Mode",
+            "Over-engineering simple workloads; copying irrelevant hyperscale complexity",
+            "Slower initial convergence without domain familiarity"
+          ]
+        },
+        {
+          "_key": "rvd-4",
+          "cells": [
+            "Verification Test",
+            "Analogical similarity to reference diagrams",
+            "Surviving concrete counterexamples (split-brain, GC pauses, clock jumps, skew)"
+          ]
+        }
+      ]
+    },
+    {
+      "_key": "p-template-1",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-template-1-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Every archetype in this catalog is audited against a standard eleven-point specification covering: (1) recurring problem and recognition signature, (2) workload characteristics and physical constraints, (3) correctness invariants and guarantees, (4) foundational laws, (5) control/data plane boundaries, (6) algorithmic mechanisms, (7) scaling limits, (8) reverse-reasoning failure scenarios and recovery, (9) Start-Simply alternatives and trade-offs, (10) cross-archetype composition contracts, and (11) documented industrial systems."
+        }
+      ]
+    },
+    {
+      "_key": "img-tradeoff-matrix",
+      "_type": "imageWithAlt",
+      "alt": "Architectural trade-off matrix contrasting caching, replication, partitioning, queues and logs, distributed locks, and materialized views.",
+      "caption": "Figure 2: Mechanisms solve specific physical constraints while introducing predictable operational complexity. Choose the simplest mechanism that preserves the required invariant."
+    },
+    {
+      "_key": "h2-core-archetypes",
+      "_type": "block",
+      "style": "h2",
+      "children": [
+        {
+          "_key": "h2-core-archetypes-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "2. Core Operational Archetypes (I–VIII)"
+        }
+      ]
+    },
+    {
+      "_key": "p-core-intro",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-core-intro-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Archetypes I through VIII govern the foundational storage, movement, coordination, execution, and interactive communication paths that appear across nearly every transactional and data-intensive service."
+        }
+      ]
+    },
+    {
+      "_key": "img-recognition-1-8",
+      "_type": "imageWithAlt",
+      "alt": "Archetype recognition matrix for Archetypes I through VIII mapping each archetype to its recognition trigger and dominant concern.",
+      "caption": "Figure 3: Recognition triggers and dominant architectural concerns for Core Operational Archetypes I–VIII."
+    },
+    {
+      "_key": "h3-arch-1",
+      "_type": "block",
+      "style": "h3",
+      "children": [
+        {
+          "_key": "h3-arch-1-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Archetype I — Large Object Storage & Distribution (Domain I)"
+        }
+      ]
+    },
+    {
+      "_key": "p-arch-1",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-arch-1-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Problem & Invariant: Storing and distributing immutable binary payloads (megabytes to terabytes) without routing bulk streams through application servers or relational buffer pools. The invariants are byte-range immutability, cryptographic end-to-end integrity, and metadata-to-object consistency (published manifests never reference missing or partially uploaded chunks)."
+        }
+      ]
+    },
+    {
+      "_key": "p-arch-1b",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-arch-1b-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Mechanisms & Failure Audit: Decouple the latency-sensitive metadata control plane from the bandwidth-bound chunk data plane using presigned URLs, Content-Addressable Storage (SHA-256 chunk IDs), Merkle manifests, multipart uploads, Reed-Solomon erasure coding, and CDN edge caching. Reverse audit: prevent premature garbage collection races (GC deleting a chunk concurrently with CompleteUpload) using generation-numbered grace windows, and run continuous checksum scrubbers against silent disk bit rot. Start simply with managed object storage (S3/GCS) and presigned URLs before building custom CAS chunking."
+        }
+      ]
+    },
+    {
+      "_key": "h3-arch-2",
+      "_type": "block",
+      "style": "h3",
+      "children": [
+        {
+          "_key": "h3-arch-2-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Archetype II — High-Write Ingestion & Logs (Domain II)"
+        }
+      ]
+    },
+    {
+      "_key": "p-arch-2",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-arch-2-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Problem & Invariant: Absorbing sustained bursty write streams faster than random-I/O indexes can update while isolating producers from slow downstream consumers. Guarantees partition-level FIFO total ordering, durable write barriers across In-Sync Replicas (ISR), and replayable history within retention bounds."
+        }
+      ]
+    },
+    {
+      "_key": "p-arch-2b",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-arch-2b-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Mechanisms & Failure Audit: Partitioned segmented append-only commit logs, producer batching/group commit, zero-copy OS page-cache transfer (sendfile), LSM-Tree WAL/Memtable/SSTable storage when keyed reads are required, and consumer-driven pull backpressure. Reverse audit: disable unclean leader election to prevent acknowledged-record truncation, salt hot partition keys when strict global ordering is unnecessary, and quarantine malformed poison-pill records to Dead Letter Queues before consumer lag crosses retention horizons."
+        }
+      ]
+    },
+    {
+      "_key": "h3-arch-3",
+      "_type": "block",
+      "style": "h3",
+      "children": [
+        {
+          "_key": "h3-arch-3-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Archetype III — Aggregation & Derived Views (Domain II)"
+        }
+      ]
+    },
+    {
+      "_key": "p-arch-3",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-arch-3-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Problem & Invariant: Serving sub-second analytical counts, rollups, and materialized read models over streams too large to scan on demand. Enforces monotonic event-time watermark progression, explicit freshness/lateness contracts, and full rebuildability from the authoritative source log."
+        }
+      ]
+    },
+    {
+      "_key": "p-arch-3b",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-arch-3b-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Mechanisms & Failure Audit: Tumbling, sliding, and session windows over local embedded state stores (RocksDB) checkpointed via Chandy-Lamport barrier snapshots; HyperLogLog and DDSketch probabilistic summaries bound state to kilobytes per key. Reverse audit: prevent double-counting under at-least-once retries via idempotent epoch-keyed upserts, clamp skewed mobile client clocks against server ingestion bounds, and rebuild views in parallel during formula migrations before swapping read aliases."
+        }
+      ]
+    },
+    {
+      "_key": "h3-arch-4",
+      "_type": "block",
+      "style": "h3",
+      "children": [
+        {
+          "_key": "h3-arch-4-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Archetype IV — Contended Resource Allocation (Domain III)"
+        }
+      ]
+    },
+    {
+      "_key": "p-arch-4",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-arch-4-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Problem & Invariant: Enforcing mutual exclusion and non-negative inventory conservation when thousands of concurrent clients compete for scarce indivisible units (concert seats, ride-hailing drivers, flash-sale inventory). Guarantees no conflicting confirmed ownership and automatic capacity reclamation when unconfirmed holds expire."
+        }
+      ]
+    },
+    {
+      "_key": "p-arch-4b",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-arch-4b-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Mechanisms & Failure Audit: Atomic conditional Compare-And-Swap (CAS) transitions, two-phase hold-then-confirm separating locks from slow payment RPCs, sub-sharded inventory buckets for fungible SKUs, and leases paired with monotonic fencing tokens validated at the storage sink. Reverse audit: a paused worker whose lease expired during a 15-second GC stop-the-world pause will overwrite newer state unless the storage layer rejects writes carrying an obsolete fencing token; if payment completes seconds after a hold expires, the confirmation check rejects the commit and triggers a compensating refund."
+        }
+      ]
+    },
+    {
+      "_key": "h3-arch-5",
+      "_type": "block",
+      "style": "h3",
+      "children": [
+        {
+          "_key": "h3-arch-5-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Archetype V — Fan-Out & Information Distribution (Domain II)"
+        }
+      ]
+    },
+    {
+      "_key": "p-arch-5",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-arch-5-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Problem & Invariant: Propagating one published event to 1 to 10^7 subscribers under power-law degree skew while bounding write amplification, read latency, and per-subscriber failure blast radius."
+        }
+      ]
+    },
+    {
+      "_key": "p-arch-5b",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-arch-5b-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Mechanisms & Failure Audit: Hybrid fan-out splits publishers at a calibrated follower threshold—pushing compact item pointers asynchronously into active follower inboxes for normal authors, while merging high-degree celebrity posts on read. Storing pointers instead of copied payloads ensures edits and deletions reflect globally; reverse audit: enforce mute, block, and privacy filters at read-time hydration rather than trusting stale precomputed inboxes, and pace push notifications to prevent thundering-herd hydration storms."
+        }
+      ]
+    },
+    {
+      "_key": "h3-arch-6",
+      "_type": "block",
+      "style": "h3",
+      "children": [
+        {
+          "_key": "h3-arch-6-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Archetype VI — Partitioned & Replicated State (Domain III)"
+        }
+      ]
+    },
+    {
+      "_key": "p-arch-6",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-arch-6-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Problem & Invariant: Scaling authoritative mutable state beyond one server's memory, disk, or fault domain while enforcing an explicit consistency model (linearizability, causal, or bounded eventual) and single placement authority per partition epoch."
+        }
+      ]
+    },
+    {
+      "_key": "p-arch-6b",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-arch-6b-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Mechanisms & Failure Audit: Consistent hashing with virtual nodes (uniform point writes) or dynamically split range partitions (range locality); Raft/Paxos consensus quorums with ReadIndex or bounded read leases, or leaderless Dynamo quorums (R + W > N) with Merkle anti-entropy and MVCC snapshots. Reverse audit: sloppy quorums silently violate read-your-writes intersection; wall-clock drift breaks local leader read leases unless bounded explicitly (TrueTime or monotonic quorum checks); unthrottled shard rebalancing starves foreground IOPS."
+        }
+      ]
+    },
+    {
+      "_key": "h3-arch-7",
+      "_type": "block",
+      "style": "h3",
+      "children": [
+        {
+          "_key": "h3-arch-7-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Archetype VII — Durable Workflow & Asynchronous Orchestration (Domain IV)"
+        }
+      ]
+    },
+    {
+      "_key": "p-arch-7",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-arch-7-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Problem & Invariant: Coordinating multi-step operations spanning external services and long sleep windows where distributed 2PC is unavailable. Guarantees legal state machine transitions, crash-recoverable forward progress or semantic Saga compensation, and atomic elimination of dual-writes."
+        }
+      ]
+    },
+    {
+      "_key": "p-arch-7b",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-arch-7b-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Mechanisms & Failure Audit: Externalized durable execution logs with deterministic replay (Temporal/Cadence), Saga orchestration separating compensable prefixes from retriable post-pivot steps, Transactional Outbox paired with Idempotent Receivers, and separate heartbeat vs. schedule-to-close timeouts. Reverse audit: ambiguous RPC timeouts double-charge external APIs without deterministic workflow-scoped idempotency keys, and code changes break in-flight deterministic replay without explicit workflow version gates."
+        }
+      ]
+    },
+    {
+      "_key": "h3-arch-8",
+      "_type": "block",
+      "style": "h3",
+      "children": [
+        {
+          "_key": "h3-arch-8-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Archetype VIII — Real-Time Synchronization & Collaboration (Domain V)"
+        }
+      ]
+    },
+    {
+      "_key": "p-arch-8",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-arch-8-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Problem & Invariant: Enabling optimistic sub-50 ms local editing across concurrent online and offline participants while guaranteeing strong eventual convergence, causal ordering, and user intention preservation."
+        }
+      ]
+    },
+    {
+      "_key": "p-arch-8b",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-arch-8b-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Mechanisms & Failure Audit: Sticky WebSocket room coordinators sequencing Operational Transformation (OT) revisions or decentralized Conflict-Free Replicated Data Types (CRDTs) synchronized via compact state vectors, while isolating lossy cursor presence from durable revision logs. Reverse audit: split-brain room ownership forks OT revision histories unless room coordinators hold fenced leases validated by the revision store; gateway restarts trigger reconnect storms without full-jitter exponential backoff."
+        }
+      ]
+    },
+    {
+      "_key": "h2-specialized-archetypes",
+      "_type": "block",
+      "style": "h2",
+      "children": [
+        {
+          "_key": "h2-specialized-archetypes-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "3. Specialized Retrieval, Scheduling & Computation Archetypes (IX–XIV)"
+        }
+      ]
+    },
+    {
+      "_key": "p-spec-intro",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-spec-intro-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Archetypes IX through XIV address multi-dimensional retrieval indexes, cluster resource placement, petabyte-scale analytical DAG computation, and acyclic directory hierarchies."
+        }
+      ]
+    },
+    {
+      "_key": "img-recognition-9-14",
+      "_type": "imageWithAlt",
+      "alt": "Recognition cues, correctness invariants, and mechanisms for Archetypes IX through XIV.",
+      "caption": "Figure 4: Recognition cues, correctness contracts, and primary mechanisms for Archetypes IX–XIV."
+    },
+    {
+      "_key": "h3-arch-9",
+      "_type": "block",
+      "style": "h3",
+      "children": [
+        {
+          "_key": "h3-arch-9-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Archetype IX — Geospatial Indexing & Routing (Domain VI)"
+        }
+      ]
+    },
+    {
+      "_key": "p-arch-9",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-arch-9-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Problem & Invariant: Extracting nearby static or moving entities and computing travel-cost routes over road graphs at interactive latencies. Guarantees zero false negatives inside an exact spatial covering under a declared telemetry freshness contract, while leaving authoritative allocation to Archetype IV."
+        }
+      ]
+    },
+    {
+      "_key": "p-arch-9b",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-arch-9b-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Mechanisms & Failure Audit: Space-filling curves (Google S2 Hilbert cells, Uber H3 equidistant hexagons) reduce 2D proximity queries to 1D prefix ranges; filter-and-refine narrows candidates before Contraction Hierarchies, Customizable Route Planning, or RAPTOR compute road/transit ETAs. Reverse audit: single-cell lookups drop adjacent entities across cell boundaries unless full multi-cell coverings (k-rings) are queried, and silent offline devices become ghost candidates without strict heartbeat TTL eviction."
+        }
+      ]
+    },
+    {
+      "_key": "h3-arch-10",
+      "_type": "block",
+      "style": "h3",
+      "children": [
+        {
+          "_key": "h3-arch-10-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Archetype X — Search & Information Retrieval (Domain VI)"
+        }
+      ]
+    },
+    {
+      "_key": "p-arch-10",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-arch-10-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Problem & Invariant: Retrieving and ranking top-K documents from billion-record corpora via lexical terms, filters, and semantic embeddings. Enforces declared visibility refresh bounds, monotonic version guards so delayed indexing retries never overwrite newer revisions, and complete rebuildability from authoritative storage."
+        }
+      ]
+    },
+    {
+      "_key": "p-arch-10b",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-arch-10b-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Mechanisms & Failure Audit: Immutable LSM-style Lucene segments with delta-compressed inverted posting lists, Block-Max WAND skip pointers, Roaring Bitmaps for filters, Finite State Transducers (FSTs), BM25 scoring, HNSW / IVF-PQ vector ANN indexes, and Reciprocal Rank Fusion (RRF). Reverse audit: deep offset pagination multiplies scatter-gather memory across shards (use search_after cursors), and out-of-order CDC retries silently revert index text unless external monotonic version checks are enforced."
+        }
+      ]
+    },
+    {
+      "_key": "h3-arch-11",
+      "_type": "block",
+      "style": "h3",
+      "children": [
+        {
+          "_key": "h3-arch-11-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Archetype XI — Graph Relationships & Traversal (Domain VI)"
+        }
+      ]
+    },
+    {
+      "_key": "p-arch-11",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-arch-11-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Problem & Invariant: Traversing multi-hop entity graphs (social connections, fraud rings, Zanzibar authorization graphs) without relational join explosion. Preserves reciprocal edge semantics, acyclic traversal termination, bounded frontier expansion, and causal freshness for security checks."
+        }
+      ]
+    },
+    {
+      "_key": "p-arch-11b",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-arch-11b-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Mechanisms & Failure Audit: Compressed Sparse Row (CSR) contiguous adjacency arrays, bidirectional BFS/Dijkstra reducing O(d^k) expansion to O(2 * d^(k/2)), batched per-shard frontier RPCs, and vertex-cut partitioning for high-degree hubs. Reverse audit: supernode hubs (10^7 edges) trigger OOM crashes without degree caps and expansion budgets, and stale authorization caches cause the New Enemy bug unless reads carry causal snapshot tokens (Zookies)."
+        }
+      ]
+    },
+    {
+      "_key": "h3-arch-12",
+      "_type": "block",
+      "style": "h3",
+      "children": [
+        {
+          "_key": "h3-arch-12-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Archetype XII — Scheduling & Resource Placement (Domain IV)"
+        }
+      ]
+    },
+    {
+      "_key": "p-arch-12",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-arch-12-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Problem & Invariant: Packing heterogeneous workloads onto finite multi-dimensional compute resources (CPU, RAM, GPU, fault zones). Enforces hard capacity and anti-affinity predicates, authoritative CAS placement commits preventing double-booking, and multi-tenant fairness without starvation."
+        }
+      ]
+    },
+    {
+      "_key": "p-arch-12b",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-arch-12b-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Mechanisms & Failure Audit: Predicate filtering separated from soft bin-packing scoring, monolithic (Kubernetes/Borg) vs. two-level (Mesos) vs. optimistic shared-state (Omega/Nomad) topologies, Dominant Resource Fairness (DRF), and atomic gang scheduling reservations. Reverse audit: a partitioned worker outliving its control-plane lease causes split-brain execution unless placement epochs fence every protected sink, and uncoordinated partial GPU reservations deadlock multi-node training jobs without reserve-or-backoff timeouts."
+        }
+      ]
+    },
+    {
+      "_key": "h3-arch-13",
+      "_type": "block",
+      "style": "h3",
+      "children": [
+        {
+          "_key": "h3-arch-13-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Archetype XIII — Distributed Computation & Analytics (Domain VII)"
+        }
+      ]
+    },
+    {
+      "_key": "p-arch-13",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-arch-13-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Problem & Invariant: Executing parallel analytical joins, aggregations, and batch builds over terabyte-to-petabyte datasets where worker failure during execution is expected. Guarantees deterministic lineage recomputation, graceful disk spill under memory pressure, and idempotent atomic sink visibility."
+        }
+      ]
+    },
+    {
+      "_key": "p-arch-13b",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-arch-13b-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Mechanisms & Failure Audit: DAG stage fusion across narrow operators, vectorized columnar execution (Arrow/Parquet), broadcast hash joins vs. shuffle sort-merge joins, key salting and Adaptive Query Execution (AQE) for skewed partitions, and atomic two-phase table manifest commits (Apache Iceberg / Delta Lake). Reverse audit: speculative duplicate task attempts corrupt target partitions without task-isolated staging paths and atomic manifest swaps, and a single null-key skew partition stalls 999 idle executors."
+        }
+      ]
+    },
+    {
+      "_key": "h3-arch-14",
+      "_type": "block",
+      "style": "h3",
+      "children": [
+        {
+          "_key": "h3-arch-14-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Archetype XIV — Hierarchical Namespace & Metadata (Domain I)"
+        }
+      ]
+    },
+    {
+      "_key": "p-arch-14",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-arch-14-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Problem & Invariant: Managing deeply nested folder and resource trees with O(1) subtree moves, sibling uniqueness, and inherited permissions. Preserves strict parent-child acyclicity (no node becomes its own ancestor), single valid parentage, and stable opaque inode IDs decoupled from volatile paths."
+        }
+      ]
+    },
+    {
+      "_key": "p-arch-14b",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-arch-14b-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Mechanisms & Failure Audit: Adjacency-list tables keyed by stable node_id, dynamic subtree partitioning for locality, and ancestor-chain locking in canonical ID order. Reverse audit: under Snapshot Isolation without ancestor locking, concurrent transactions moving X under Y and Y under X both pass independent ancestry checks and commit an unreachable cycle X <-> Y; enforce serializable isolation or ordered FOR UPDATE ancestor locks."
+        }
+      ]
+    },
+    {
+      "_key": "h2-composition",
+      "_type": "block",
+      "style": "h2",
+      "children": [
+        {
+          "_key": "h2-composition-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "4. Cross-Archetype Seam Invariants, Composition, and Start-Simply Baselines"
+        }
+      ]
+    },
+    {
+      "_key": "p-comp-1",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-comp-1-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Production architectures fail predominantly at the seams between archetypes rather than inside individual components. Four seam rules govern safe composition: (1) derived retrieval/view stores (III, IX, X, XI) never act as authoritative write gates—writes commit through Domain I/III authorities; (2) every lease issuer (IV, VIII, XII) propagates monotonic fencing tokens validated by the downstream storage sink; (3) state mutations and outbound log emissions commit atomically via Transactional Outbox or WAL CDC; and (4) metadata control planes stay strictly off the bulk data path."
+        }
+      ]
+    },
+    {
+      "_key": "img-comp-1",
+      "_type": "imageWithAlt",
+      "alt": "Architecture composition matrix showing Ticketmaster, YouTube, and Google Docs decomposed into their composed archetypes and critical invariants.",
+      "caption": "Figure 5: Multi-archetype compositions for Ticketmaster, YouTube, and Google Docs, isolating the critical invariant governing each system."
+    },
+    {
+      "_key": "img-comp-2",
+      "_type": "imageWithAlt",
+      "alt": "Composing three reference architectures: maps and ride-hailing, distributed scheduler, and LinkedIn social graph with critical boundary contracts.",
+      "caption": "Figure 6: Critical cross-archetype boundary contracts across ride-hailing, cluster scheduling, and social graph platforms."
+    },
+    {
+      "_key": "img-boundaries-9-14",
+      "_type": "imageWithAlt",
+      "alt": "Selection boundaries, start-simply baselines, and architectural pressures for Archetypes IX through XIV.",
+      "caption": "Figure 7: Neighbor boundaries, Start-Simply baselines, and operational pressures for Archetypes IX–XIV."
+    },
+    {
+      "_key": "tbl-start-simply-baselines",
+      "_type": "table",
+      "caption": "Table 2: Start-Simply Baselines vs. Measured Triggers Across All 14 Archetypes",
+      "hasHeaderRow": true,
+      "rows": [
+        {
+          "_key": "ss-h",
+          "cells": [
+            "Archetype",
+            "Start-Simply Baseline",
+            "Measured Trigger Justifying Full Archetype"
+          ]
+        },
+        {
+          "_key": "ss-1",
+          "cells": [
+            "I. Large Object Storage",
+            "Managed S3/GCS + presigned URLs + SQL metadata",
+            "Multi-GB resumability, delta-sync bandwidth, or CAS deduplication"
+          ]
+        },
+        {
+          "_key": "ss-2",
+          "cells": [
+            "II. High-Write Ingestion",
+            "Batched DB inserts or managed queue (SQS/Pub/Sub)",
+            "Sustained >10^4 events/s, multi-consumer replay, or severe bursts"
+          ]
+        },
+        {
+          "_key": "ss-3",
+          "cells": [
+            "III. Aggregation & Views",
+            "Scheduled SQL rollups or DB materialized views",
+            "Sub-second freshness over >10^5 events/s or OLTP scan saturation"
+          ]
+        },
+        {
+          "_key": "ss-4",
+          "cells": [
+            "IV. Contended Allocation",
+            "Single ACID DB conditional UPDATE (WHERE status='AVAILABLE')",
+            "Flash-sale single-row lock saturation or cross-service fenced leases"
+          ]
+        },
+        {
+          "_key": "ss-5",
+          "cells": [
+            "V. Fan-Out Distribution",
+            "Indexed SQL query (WHERE author_id IN (...))",
+            "Power-law celebrity skew (>10^5 followers) breaking read p99"
+          ]
+        },
+        {
+          "_key": "ss-6",
+          "cells": [
+            "VI. Partitioned State",
+            "Vertically scaled primary DB + sync standby + read replicas",
+            "Dataset or write IOPS exceeds single-node hardware limits"
+          ]
+        },
+        {
+          "_key": "ss-7",
+          "cells": [
+            "VII. Durable Workflow",
+            "Relational jobs table + SKIP LOCKED worker poller",
+            "Long multi-service Sagas needing deterministic replay and timers"
+          ]
+        },
+        {
+          "_key": "ss-8",
+          "cells": [
+            "VIII. Real-Time Sync",
+            "HTTP ETag / optimistic version check on save",
+            "Sub-100 ms concurrent multi-user editing or offline-first merge"
+          ]
+        },
+        {
+          "_key": "ss-9",
+          "cells": [
+            "IX. Geospatial & Routing",
+            "PostGIS GiST index or Redis GEO sorted sets",
+            ">10^4 moving GPS pings/s or live road-network ETA routing"
+          ]
+        },
+        {
+          "_key": "ss-10",
+          "cells": [
+            "X. Search & Retrieval",
+            "PostgreSQL tsvector + GIN (pgvector for moderate embeddings)",
+            "Multi-million document corpora, custom BM25/RRF, or faceted search"
+          ]
+        },
+        {
+          "_key": "ss-11",
+          "cells": [
+            "XI. Graph Traversal",
+            "Relational edge table with bidirectional composite indexes",
+            "Interactive >=3-hop traversals or supernode degree skew"
+          ]
+        },
+        {
+          "_key": "ss-12",
+          "cells": [
+            "XII. Scheduling",
+            "Managed container orchestrator or SKIP LOCKED workers",
+            "Multi-dimensional GPU bin-packing, gang scheduling, or custom DRF"
+          ]
+        },
+        {
+          "_key": "ss-13",
+          "cells": [
+            "XIII. Distributed Compute",
+            "Single-node DuckDB / Polars / PostgreSQL analytical server",
+            "Datasets >1 TB exceeding single-server RAM/SSD or parallel ETL DAGs"
+          ]
+        },
+        {
+          "_key": "ss-14",
+          "cells": [
+            "XIV. Hierarchical Namespace",
+            "Single-shard relational adjacency table keyed by tenant_id",
+            "Cross-shard directory trees needing distributed subtree partitioning"
+          ]
+        }
+      ]
+    },
+    {
+      "_key": "h2-candidate-gating",
+      "_type": "block",
+      "style": "h2",
+      "children": [
+        {
+          "_key": "h2-candidate-gating-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "5. Candidate Archetype Evaluation and Five-Gate Admission Pipeline"
+        }
+      ]
+    },
+    {
+      "_key": "p-gating-1",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-gating-1-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Without strict admission gates, an archetype catalog bloats into an unstructured glossary of tools. Every proposed extension must clear five sequential gates before promotion: (1) Distinct Invariant Space not expressible as a tuning of Archetypes I–XIV; (2) Non-Reducibility to an embedded Tier 4 mechanism or library; (3) Mechanism Independence with at least two structurally distinct algorithmic implementations; (4) Cross-Industry Evidence across at least three independent production domains; and (5) Falsifiable Reverse Failure Analysis proving safety or liveness collapses if the boundary is removed."
+        }
+      ]
+    },
+    {
+      "_key": "tbl-candidate-gating",
+      "_type": "table",
+      "caption": "Table 3: Five-Gate Evaluation Dispositions Across the 17 Candidate Extensions",
+      "hasHeaderRow": true,
+      "rows": [
+        {
+          "_key": "cg-h",
+          "cells": [
+            "Disposition Category",
+            "Count",
+            "Evaluated Candidates",
+            "Gating Rationale"
+          ]
+        },
+        {
+          "_key": "cg-1",
+          "cells": [
+            "Candidate for Future Promotion",
+            "2",
+            "Distributed Rate Limiting & Admission Control (III); Request Routing & Traffic Distribution (V)",
+            "Exhibit distinct bounded-rate quota and edge overload invariants across independent industries; queued for Gate 5 benchmark audits."
+          ]
+        },
+        {
+          "_key": "cg-2",
+          "cells": [
+            "Retained as Embedded Mechanisms",
+            "7",
+            "Distributed Caching; Storage Indexing; CDC & Sync; Consensus & Leader Election; Leases & Fencing; Session Connection Routing; Constraint Solvers",
+            "Fail Gate 2 (Non-Reducibility): essential Tier 4 primitives embedded inside Archetypes I–XIV rather than standalone subsystem archetypes."
+          ]
+        },
+        {
+          "_key": "cg-3",
+          "cells": [
+            "Retained as Specializations",
+            "6",
+            "ETL/ELT Pipelines; Job Queues; DAG Task Scheduling; Service Discovery; Federated SQL Query Execution; Distributed Graph Analytics",
+            "Fail Gate 1 (Distinct Invariant Space): narrow workload specializations of Archetypes II, III, V, VI, VII, and XIII."
+          ]
+        },
+        {
+          "_key": "cg-4",
+          "cells": [
+            "Retained as Multi-Archetype Compositions",
+            "2",
+            "Ranking & Retrieval Pipelines; Recommendation & Decision Computation",
+            "Fail Gate 2: Tier 6 composite systems combining Archetypes III, V, X, and XIII."
+          ]
+        }
+      ]
+    },
+    {
+      "_key": "p-closing",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-closing-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Maintaining fourteen established archetypes keeps the analytical vocabulary compact enough to apply under time pressure while capturing the physical and mathematical invariants behind production distributed systems. Series III applies this catalog end-to-end through concrete architecture playbooks, back-of-the-envelope capacity derivations, and structured design exercises."
+        }
+      ]
+    }
+  ]
+}

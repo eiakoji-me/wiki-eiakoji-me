@@ -65,7 +65,8 @@
         {
           "_key": "nav-sd-2",
           "title": "Series II: Architectural Archetypes Catalog & Derivation",
-          "status": "upcoming"
+          "href": "/articles/system-design-series-2-archetypes/",
+          "status": "completed"
         },
         {
           "_key": "nav-sd-3",
