@@ -1094,6 +1094,10 @@ async function testNoInternalMetadata() {
       assert.ok(html.includes('href="/articles/poeaa-part-2-data-source-persistence/"'), `${file} must link published Part 2`);
       assert.ok(html.includes('href="/articles/poeaa-part-4-offline-concurrency-session-state/"'), `${file} must link published Part 4`);
     }
+    if (html.includes('equation-block')) {
+      assert.ok(html.includes('equation-math'), `${file} equation blocks must include .equation-math scroll wrapper`);
+      assert.ok(!html.includes('katex-error'), `${file} must not contain KaTeX parse errors`);
+    }
     if (file.includes('poeaa-part-4')) {
       assert.ok(html.includes('href="/articles/poeaa-part-1-layering-and-domain-logic/"'), `${file} must link published Part 1`);
       assert.ok(html.includes('href="/articles/poeaa-part-2-data-source-persistence/"'), `${file} must link published Part 2`);
@@ -1133,6 +1137,12 @@ async function testNoInternalMetadata() {
   }
   const project = await readFile('src/pages/projects/[slug].astro', 'utf8');
   assert.ok(!project.includes('Case Study'), 'project pages must not render a Case Study badge');
+  const equation = await readFile('src/components/Equation.astro', 'utf8');
+  for (const deadUtility of ['overflow-x-auto', 'my-6', 'text-[var(--text-subtle)]']) {
+    assert.ok(!equation.includes(deadUtility), `src/components/Equation.astro must not rely on unstyled Tailwind class ${deadUtility}`);
+  }
+  assert.match(equation, /\.equation-math\s*\{[\s\S]*overflow-x:\s*auto;/, 'Equation.astro must define overflow-x: auto on .equation-math');
+  assert.match(equation, /\.equation-math\s*\{[\s\S]*max-width:\s*100%;/, 'Equation.astro must define max-width: 100% on .equation-math');
 }
 
 await testUnitBehaviors();

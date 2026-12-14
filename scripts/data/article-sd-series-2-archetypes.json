@@ -106,7 +106,7 @@
     {
       "_key": "eq-derivation-chain",
       "_type": "equation",
-      "latex": "\\text{Problem Signature} \\longrightarrow \\text{Constraints} \\longrightarrow \\text{Invariants} \\longrightarrow \\text{Minimal Mechanisms} \\longrightarrow \\text{Archetype Structure} \\longrightarrow \\text{Reverse Failure Audit}",
+      "latex": "\\begin{aligned}\\text{Problem Signature} &\\longrightarrow \\text{Constraints} \\longrightarrow \\text{Invariants} \\\\ &\\longrightarrow \\text{Minimal Mechanisms} \\longrightarrow \\text{Archetype Structure} \\\\ &\\longrightarrow \\text{Reverse Failure Audit}\\end{aligned}",
       "caption": "Bidirectional derivation pipeline: construct forward from constraints and invariants, then falsify backward against partitions, clock drift, and load skew."
     },
     {
