@@ -1,0 +1,644 @@
+{
+  "_id": "article-system-design-series-3-playbook",
+  "_type": "article",
+  "title": "System Design Series III: Applied System Design Playbook & Exercises",
+  "slug": {
+    "_type": "slug",
+    "current": "system-design-series-3-playbook"
+  },
+  "format": "article",
+  "difficulty": "Advanced",
+  "featured": true,
+  "publishedAt": "2026-12-14T01:00:00.000Z",
+  "readingTime": "26 min read",
+  "summary": "Operationalizing problem classification and the fourteen archetypes through a 9-step Staff-level reasoning playbook, worked industrial case studies, a three-tier exercise track, and a falsifiable scoring rubric.",
+  "primaryTopic": {
+    "_type": "reference",
+    "_ref": "topic-distributed-systems"
+  },
+  "relatedTopics": [
+    {
+      "_type": "reference",
+      "_ref": "domain-system-design",
+      "_key": "rel-domain-sd"
+    },
+    {
+      "_type": "reference",
+      "_ref": "topic-architectural-patterns",
+      "_key": "rel-topic-ap"
+    }
+  ],
+  "topics": [
+    "System Design",
+    "Distributed Systems",
+    "Architectural Playbook",
+    "Case Studies",
+    "Staff Engineering"
+  ],
+  "technologies": [
+    "Distributed Systems",
+    "PostgreSQL",
+    "Kafka",
+    "H3 Geometry",
+    "CRDTs",
+    "Sagas",
+    "Kubernetes",
+    "Object Storage"
+  ],
+  "repositoryUrl": "https://github.com/eiakoji-me/wiki-eiakoji-me",
+  "seo": {
+    "_type": "seo",
+    "title": "System Design: Applied Playbook & Architecture Exercises",
+    "description": "A 9-step Staff-level architectural reasoning playbook with worked multi-archetype case studies, capacity proofs, a three-tier exercise track, and scoring rubrics."
+  },
+  "body": [
+    {
+      "_key": "callout-series-3",
+      "_type": "callout",
+      "tone": "series",
+      "title": "System Design Learning Series",
+      "items": [
+        {
+          "_key": "nav-sd-1",
+          "title": "Series I: Classification of Computational Problems",
+          "href": "/articles/system-design-series-1-classification/",
+          "status": "completed"
+        },
+        {
+          "_key": "nav-sd-2",
+          "title": "Series II: Architectural Archetypes Catalog & Derivation",
+          "href": "/articles/system-design-series-2-archetypes/",
+          "status": "completed"
+        },
+        {
+          "_key": "nav-sd-3",
+          "title": "Series III: Applied System Design Playbook & Exercises",
+          "status": "current"
+        }
+      ]
+    },
+    {
+      "_key": "intro-1",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "intro-1-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Engineers who understand distributed-systems primitives in isolation frequently fail when asked to design a complete system under a 45-minute clock or an ambiguous production RFC. The failure rarely stems from missing knowledge of Raft, Kafka, or Redis; it stems from drawing component boxes before isolating workload asymmetry, correctness invariants, and cross-archetype ownership seams."
+        }
+      ]
+    },
+    {
+      "_key": "intro-2",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "intro-2-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Series I classified recurring industrial problems into seven root domains, and Series II derived fourteen established architectural archetypes alongside Start-Simply baselines. Series III synthesizes both into a deterministic nine-step Staff-level reasoning playbook, worked multi-archetype industrial case studies, a 28-exercise three-tier practice track, and a quantitative five-dimension scoring rubric."
+        }
+      ]
+    },
+    {
+      "_key": "h2-playbook",
+      "_type": "block",
+      "style": "h2",
+      "children": [
+        {
+          "_key": "h2-playbook-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "1. The Staff-Level Nine-Step Architectural Reasoning Playbook"
+        }
+      ]
+    },
+    {
+      "_key": "p-pb-1",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-pb-1-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "A defensible architecture emerges by progressing through nine ordered exit gates—moving forward from problem framing and invariants into seam composition and capacity sizing, then attacking the result backward through adversarial failure probes before locking engineering judgment."
+        }
+      ]
+    },
+    {
+      "_key": "tbl-nine-step-playbook",
+      "_type": "table",
+      "caption": "Table 1: The Staff-Level Nine-Step Architectural Reasoning Playbook",
+      "hasHeaderRow": true,
+      "rows": [
+        {
+          "_key": "ns-h",
+          "cells": [
+            "Step",
+            "Phase",
+            "Core Architectural Question",
+            "Mandatory Exit Deliverable"
+          ]
+        },
+        {
+          "_key": "ns-1",
+          "cells": [
+            "1. Problem Interpretation",
+            "Framing",
+            "Who are the actors, critical paths, and explicit non-goals?",
+            "Scoped functional APIs and system trust boundaries"
+          ]
+        },
+        {
+          "_key": "ns-2",
+          "cells": [
+            "2. Requirements & Constraints",
+            "Framing",
+            "What are peak QPS, R/W skew, p99 latency, and freshness bounds?",
+            "Declared NFR envelope and consistency vs. availability contract"
+          ]
+        },
+        {
+          "_key": "ns-3",
+          "cells": [
+            "3. Problem Classification",
+            "Classification",
+            "Which of the 7 Root Domains govern the hardest constraints?",
+            "Dominant domain and secondary supporting domains"
+          ]
+        },
+        {
+          "_key": "ns-4",
+          "cells": [
+            "4. Archetype Recognition",
+            "Nomination",
+            "Which of Archetypes I–XIV match the workload signature?",
+            "Nominated primary and supporting archetype candidates"
+          ]
+        },
+        {
+          "_key": "ns-5",
+          "cells": [
+            "5. First-Principles Derivation",
+            "Proof",
+            "What invariants must hold, and does a simpler baseline suffice?",
+            "Formal invariant list + Start-Simply gate + minimal mechanisms"
+          ]
+        },
+        {
+          "_key": "ns-6",
+          "cells": [
+            "6. Architectural Composition",
+            "Blueprint",
+            "Who owns ground truth vs. derived views across each seam?",
+            "Component topology, state ownership, outbox/CDC, and fencing contracts"
+          ]
+        },
+        {
+          "_key": "ns-7",
+          "cells": [
+            "7. Capacity & Tech Selection",
+            "Sizing",
+            "What are the RAM, IOPS, bandwidth, and shard counts?",
+            "Order-of-magnitude capacity proof + justified storage/compute engines"
+          ]
+        },
+        {
+          "_key": "ns-8",
+          "cells": [
+            "8. Failure & Operational Audit",
+            "Reverse Audit",
+            "What breaks under partitions, GC pauses, skew, and retry storms?",
+            "Adversarial failure matrix, recovery procedures, SLIs/SLOs, and authz"
+          ]
+        },
+        {
+          "_key": "ns-9",
+          "cells": [
+            "9. Staff Architectural Judgment",
+            "Synthesis",
+            "How does this evolve from Startup to Enterprise to NALSD?",
+            "Rejected alternatives, migration path, FinOps drivers, and governance ADRs"
+          ]
+        }
+      ]
+    },
+    {
+      "_key": "p-sizing-1",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-sizing-1-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Capacity estimation in Step 7 exists to expose physical bottlenecks rather than produce multi-decimal theatre. Anchor calculations on five hardware bounds: 1 day ≈ 10^5 seconds; Little's Law (L = λW) bounds in-flight concurrency; a single NVMe database node sustains roughly 10^4–5×10^4 random IOPS and 1–10 TB working SSD; a DRAM cache node holds 64–256 GB usable RAM; and a 10 Gbps NIC caps practical egress near 1 GB/s. Introduce sharding, caches, or logs strictly when a calculated physical bound proves the Start-Simply baseline fails."
+        }
+      ]
+    },
+    {
+      "_key": "h2-case-studies",
+      "_type": "block",
+      "style": "h2",
+      "children": [
+        {
+          "_key": "h2-case-studies-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "2. Worked Multi-Archetype Industrial Case Studies (Tier A)"
+        }
+      ]
+    },
+    {
+      "_key": "p-cs-intro",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-cs-intro-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Production architectures succeed or fail at the seams between archetypes. Applying the nine-step playbook across four representative system families demonstrates how authoritative truth, sink-validated fencing, and asynchronous compensation lock together."
+        }
+      ]
+    },
+    {
+      "_key": "img-seam-blueprint",
+      "_type": "imageWithAlt",
+      "alt": "Cross-archetype seam blueprint comparing global ride-hailing dispatch and flash-sale ticket reservation across derived views, authoritative CAS gates, and durable Sagas.",
+      "caption": "Figure 2: Cross-archetype seam blueprint for ride-hailing dispatch (Uber) and flash-sale ticket reservations (Ticketmaster), isolating derived read projections from linearizable claim gates and durable Sagas."
+    },
+    {
+      "_key": "h3-cs-1",
+      "_type": "block",
+      "style": "h3",
+      "children": [
+        {
+          "_key": "h3-cs-1-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Data-Intensive: Multi-Tenant Logging & Cloud File Sync"
+        }
+      ]
+    },
+    {
+      "_key": "p-cs-1",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-cs-1-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Distributed Logging & Observability (Archetypes II + I + X + III): At 10^6 log lines/sec (~100 TB/day raw, ~20 TB/day Zstd-compressed), full-text inverted indexing of every field on hot NVMe clusters explodes storage and CPU cost. The derived solution separates low-cardinality label indexes from immutable 2 MB compressed chunks flushed to erasure-coded object storage (Archetype I), buffered behind a quota-enforced partitioned commit log (Archetype II). Consumer offsets commit strictly after chunk PUT and index pointer writes succeed, using deterministic chunk keys for idempotent crash replay while rejecting unbounded high-cardinality labels (such as request_id) at ingress."
+        }
+      ]
+    },
+    {
+      "_key": "p-cs-1b",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-cs-1b-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Global Cloud File Sync (Archetypes I + XIV + VI + V): Content-defined chunking (Rabin fingerprinting, ~4 MB blocks) paired with tenant-scoped HMAC Content-Addressable Storage prevents re-uploading 500 MB files after 1 KB edits while blocking cross-tenant hash-oracle probing. Partitioning metadata shards by namespace_id keeps directory moves single-shard ACID with sorted ancestor-chain locking, eliminating Snapshot-Isolation cross-move cycles (X <-> Y)."
+        }
+      ]
+    },
+    {
+      "_key": "h3-cs-2",
+      "_type": "block",
+      "style": "h3",
+      "children": [
+        {
+          "_key": "h3-cs-2-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Transactional & Coordinated: Ticketmaster & Payment Ledgers"
+        }
+      ]
+    },
+    {
+      "_key": "p-cs-2",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-cs-2-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Flash-Sale Ticket Reservation (Archetypes IV + VII + V): An edge Virtual Waiting Room caps 2M-fan spikes down to ~2k active buyers per event shard. Sharding by event_id co-locates all 50,000 venue seats (~10 MB) inside one ACID primary so multi-seat holds execute via a sub-5 ms atomic CAS without distributed 2PC and without holding DB locks across slow payment RPCs. If an external card capture settles 4 seconds after the 8-minute hold expired and another buyer claimed the seat, the conditional confirm fails (0 rows updated) and the Archetype VII Saga executes an automatic idempotent refund."
+        }
+      ]
+    },
+    {
+      "_key": "p-cs-2b",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-cs-2b-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Idempotent Payment Ledger (Archetypes VI + VII + IV + XIII): Every mutating API call passes an idempotency gate hashing both the Idempotency-Key and canonical request body. Financial state is recorded as immutable double-entry postings summing strictly to zero alongside a Transactional Outbox row, while hot platform-fee accounts split into 64 logical sub-buckets to eliminate single-row lock contention."
+        }
+      ]
+    },
+    {
+      "_key": "h3-cs-3",
+      "_type": "block",
+      "style": "h3",
+      "children": [
+        {
+          "_key": "h3-cs-3-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Interactive & Platform: Collaborative Docs, Social Feeds, Uber & Schedulers"
+        }
+      ]
+    },
+    {
+      "_key": "p-cs-3",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-cs-3-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Collaborative Workspaces & Social Feeds (Archetypes VIII, V, XI): Offline-capable editors run compact sequence CRDTs behind sticky, lease-fenced WebSocket room coordinators that validate ACL revocation epochs and offload large read-only viewer crowds to edge fan-out multiplexers. Power-law social feeds apply hybrid fan-out partitioned at a follower threshold (~50k): pushing 24-byte item pointers into active follower inboxes for normal authors, merging celebrity posts on read, and enforcing mute/block filters strictly at read hydration."
+        }
+      ]
+    },
+    {
+      "_key": "p-cs-3b",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-cs-3b-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Ride-Hailing Dispatch & Cluster Schedulers (Archetypes IX, XII, IV, VI): Uber isolates metro regions as independent cells, mapping 500k GPS pings/s into in-memory H3 spatial coverings (20s TTL evicting offline ghost drivers) refined by CRP road-graph ETAs, then arbitrating exclusive driver claims at Archetype IV's atomic CAS boundary. Multi-tenant cluster schedulers (Kubernetes/Borg) sample feasible nodes with equivalence-class predicate caches, enforce Dominant Resource Fairness and atomic GPU gang reservations, and fence partitioned zombie workers via placement attempt epochs validated at storage sinks."
+        }
+      ]
+    },
+    {
+      "_key": "tbl-reference-synthesis",
+      "_type": "table",
+      "caption": "Table 2: Multi-Archetype Reference Architectures & Critical Seam Laws",
+      "hasHeaderRow": true,
+      "rows": [
+        {
+          "_key": "rs-h",
+          "cells": [
+            "Reference System",
+            "Dominant Archetype(s)",
+            "Critical Cross-Archetype Seam",
+            "Disqualifying Failure Mode"
+          ]
+        },
+        {
+          "_key": "rs-1",
+          "cells": [
+            "YouTube",
+            "I (Object Storage & CDN)",
+            "CompleteUpload manifest commit → async transcode DAG (VII)",
+            "Streaming raw video bytes through app servers or publishing dangling segments"
+          ]
+        },
+        {
+          "_key": "rs-2",
+          "cells": [
+            "Uber Dispatch",
+            "IX (Geospatial) + IV (Allocation)",
+            "Stale H3 spatial candidates (IX) → atomic conditional claim (IV)",
+            "Treating the spatial index as authoritative, double-assigning drivers"
+          ]
+        },
+        {
+          "_key": "rs-3",
+          "cells": [
+            "LinkedIn / X Feed",
+            "XI (Graph) + V (Fan-Out)",
+            "Authoritative edge writes (XI) → async hybrid inbox & search views",
+            "Synchronous celebrity push storms or unbounded 3-hop supernode queries"
+          ]
+        },
+        {
+          "_key": "rs-4",
+          "cells": [
+            "Ticketmaster",
+            "IV (Contended Allocation)",
+            "Short-lived event-shard CAS hold (IV) → external payment Saga (VII)",
+            "Holding DB locks during payment RPCs or failing to refund post-expiry captures"
+          ]
+        },
+        {
+          "_key": "rs-5",
+          "cells": [
+            "Google Drive",
+            "I (CAS Blobs) + XIV (Namespace)",
+            "Content-defined CAS chunks (I) → cycle-safe tree move (XIV)",
+            "Snapshot-isolation cross-move cycles (X <-> Y) or cross-tenant hash leaks"
+          ]
+        },
+        {
+          "_key": "rs-6",
+          "cells": [
+            "Kubernetes / Borg",
+            "XII (Scheduling & Placement)",
+            "Optimistic CAS placement commit (XII) → sink-fenced worker writes",
+            "Accepting storage mutations from a partitioned worker after lease expiry"
+          ]
+        },
+        {
+          "_key": "rs-7",
+          "cells": [
+            "Observability Platform",
+            "II (Ingestion) + I (Chunks)",
+            "Quota-enforced log burst ingress (II) → immutable compressed chunks (I)",
+            "Indexing unbounded dynamic labels (request_id) or noisy-tenant starvation"
+          ]
+        }
+      ]
+    },
+    {
+      "_key": "h2-exercises",
+      "_type": "block",
+      "style": "h2",
+      "children": [
+        {
+          "_key": "h2-exercises-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "3. Three-Tier Exercise Execution Track & 28-Exercise Catalog"
+        }
+      ]
+    },
+    {
+      "_key": "p-ex-1",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-ex-1-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Mastery transfers only when reading is coupled with timed closed-book synthesis and adversarial post-mortem scoring. The 28-exercise benchmark catalog pairs 14 single-archetype core drills (E01–E14, isolating one archetype from Series II each) with 14 multi-archetype industrial compositions (E15–E28, combining 3–5 archetypes across hard seams)."
+        }
+      ]
+    },
+    {
+      "_key": "tbl-three-tiers",
+      "_type": "table",
+      "caption": "Table 3: The Three-Tier Exercise Execution Track",
+      "hasHeaderRow": true,
+      "rows": [
+        {
+          "_key": "tt-h",
+          "cells": [
+            "Tier",
+            "Execution Mode",
+            "Time Box",
+            "Core Objective & Required Output"
+          ]
+        },
+        {
+          "_key": "tt-1",
+          "cells": [
+            "Tier A — Guided Worked Solutions",
+            "Open-book active reconstruction",
+            "60–90 min",
+            "Reconstruct full 9-step derivations from worked references; map invariants to mechanisms and verify capacity envelopes."
+          ]
+        },
+        {
+          "_key": "tt-2",
+          "cells": [
+            "Tier B — Independent Timed Attempts",
+            "Closed-book interview simulation",
+            "45m single / 60m multi",
+            "Clarify deliberate prompt ambiguities, pass the Start-Simply gate, and produce a complete written 9-step design without notes."
+          ]
+        },
+        {
+          "_key": "tt-3",
+          "cells": [
+            "Tier C — Post-Exercise Review",
+            "Adversarial audit & rubric scoring",
+            "30 min",
+            "Inject partitions, GC pauses, and skew; grade strictly on the 5-dimension Staff rubric and re-drill the weakest seam."
+          ]
+        }
+      ]
+    },
+    {
+      "_key": "h2-rubric",
+      "_type": "block",
+      "style": "h2",
+      "children": [
+        {
+          "_key": "h2-rubric-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "4. Staff-Level Architectural Rubric & Curriculum Interleaving"
+        }
+      ]
+    },
+    {
+      "_key": "p-rub-1",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-rub-1-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Grade every Tier B timed attempt on a 1–4 scale across five dimensions (maximum 20 points). Staff-level readiness requires scoring at least 16/20 with zero dimensions below 3 and zero disqualifying anti-patterns: unprotected dual-writes, treating search/caches as authoritative stores, unfenced TTL leases, holding DB locks across external RPCs, or ignoring power-law/hot-key skew."
+        }
+      ]
+    },
+    {
+      "_key": "tbl-staff-rubric",
+      "_type": "table",
+      "caption": "Table 4: Five-Dimension Staff+ Architectural Scoring Rubric (Target: ≥ 16/20, Zero Dimensions < 3)",
+      "hasHeaderRow": true,
+      "rows": [
+        {
+          "_key": "sr-h",
+          "cells": [
+            "Dimension",
+            "Mid-Level (2)",
+            "Senior (3)",
+            "Staff+ (4)"
+          ]
+        },
+        {
+          "_key": "sr-1",
+          "cells": [
+            "1. Problem Framing & Invariants",
+            "Generic NFR labels without quantitative sizing or invariants",
+            "Quantifies QPS/latency/storage and separates authoritative vs. derived state",
+            "States exact safety/liveness invariants, resolves prompt ambiguities, and enforces Start-Simply gate"
+          ]
+        },
+        {
+          "_key": "sr-2",
+          "cells": [
+            "2. Mechanism Derivation",
+            "Picks archetypes heuristically; over-engineers simple paths",
+            "Derives data structures and protocols causally from workload bounds",
+            "Proves minimal mechanisms preserve invariants and explicitly rejects unjustified complexity"
+          ]
+        },
+        {
+          "_key": "sr-3",
+          "cells": [
+            "3. Seam Ownership Safety",
+            "Clean happy-path boxes; misses cross-service atomicity",
+            "Applies Transactional Outbox/CDC, consistency contracts, and co-located shard keys",
+            "Closes every seam with sink-validated fencing tokens, idempotent RPCs, and explicit compensation"
+          ]
+        },
+        {
+          "_key": "sr-4",
+          "cells": [
+            "4. Reverse Failure Audit",
+            "Mentions single-node failover and basic retries",
+            "Analyzes partitions, hot keys, backpressure, jitter, and core SLIs/SLOs",
+            "Falsifies against GC lease expiry, split-brain, late payments, and skew with cellular blast-radius isolation"
+          ]
+        },
+        {
+          "_key": "sr-5",
+          "cells": [
+            "5. Economics & Evolution",
+            "Brief cost or migration remark when prompted",
+            "Identifies primary cost drivers and phased rollout strategy",
+            "Defines Startup → Enterprise → NALSD path, FinOps levers, zero-downtime CDC migration, and ADRs"
+          ]
+        }
+      ]
+    },
+    {
+      "_key": "p-cadence",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-cadence-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Follow a repeating weekly interleaving cadence across the full three-series curriculum: Study one Root Domain (Series I) → Derive its anchored Archetypes (Series II) → Execute a representative Tier B timed exercise (Series III) → Run a Tier C rubric audit and re-drill the single weakest seam. Keep Data Structures & Algorithms preparation on an independent complementary schedule so architectural reasoning sessions remain focused on physical constraints, invariants, and system trade-offs."
+        }
+      ]
+    }
+  ]
+}

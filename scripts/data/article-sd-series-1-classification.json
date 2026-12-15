@@ -71,7 +71,8 @@
         {
           "_key": "nav-sd-3",
           "title": "Series III: Applied System Design Playbook & Exercises",
-          "status": "upcoming"
+          "href": "/articles/system-design-series-3-playbook/",
+          "status": "completed"
         }
       ]
     },
