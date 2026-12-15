@@ -37,7 +37,13 @@ Recognition accelerates hypothesis generation. It narrows the search space from 
 ### First-Principles Derivation
 Derivation constructs the architecture forward from constraints and validates it backward against adverse failure modes:
 
-$$\text{Problem Signature} \longrightarrow \text{Constraints} \longrightarrow \text{Correctness Invariants} \longrightarrow \text{Minimal Mechanisms} \longrightarrow \text{Archetype Structure} \longrightarrow \text{Reverse Failure Audit}$$
+$$
+\begin{aligned}
+\text{Problem Signature} &\longrightarrow \text{Constraints} \longrightarrow \text{Correctness Invariants} \\
+&\longrightarrow \text{Minimal Mechanisms} \longrightarrow \text{Archetype Structure} \\
+&\longrightarrow \text{Reverse Failure Audit}
+\end{aligned}
+$$
 
 | Dimension | Recognition (Heuristic) | Derivation (First Principles) |
 | :--- | :--- | :--- |

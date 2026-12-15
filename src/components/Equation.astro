@@ -12,7 +12,37 @@ const html = katex.renderToString(node.latex || '', {
 });
 ---
 
-<figure class="equation-block my-6">
-  <div class="equation-math overflow-x-auto py-2 text-center" set:html={html} />
-  {node.caption && <figcaption class="equation-caption text-xs text-center mt-2 text-[var(--text-subtle)] font-mono">{node.caption}</figcaption>}
+<figure class="equation-block">
+  <div class="equation-math" tabindex="0" set:html={html} />
+  {node.caption && <figcaption class="equation-caption">{node.caption}</figcaption>}
 </figure>
+
+<style>
+  .equation-block {
+    margin: 2em 0;
+    max-width: 100%;
+    text-align: center;
+  }
+
+  .equation-math {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    padding: 0.5rem 0;
+  }
+
+  .equation-math :global(.katex-display) {
+    margin: 0 auto;
+    width: max-content;
+    padding: 0.125rem 0.25rem;
+  }
+
+  .equation-caption {
+    margin-top: 8px;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    text-align: center;
+  }
+</style>

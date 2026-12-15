@@ -229,6 +229,7 @@ a.badge:hover, a.badge-neutral:hover { text-decoration: underline; }
 .wiki-shell:not(:has(.wiki-left-nav)):not(:has(.wiki-right-rail)) {
   grid-template-columns: minmax(0, 1fr);
 }
+.wiki-shell > main,
 .wiki-main {
   min-width: 0;
 }
@@ -258,7 +259,7 @@ a.badge:hover, a.badge-neutral:hover { text-decoration: underline; }
 @media (max-width: 960px) {
   .wiki-shell,
   .wiki-shell:not(:has(.wiki-right-rail)) {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 24px;
     margin-top: 16px;
   }
