@@ -38,6 +38,7 @@ run('scripts/seed-article-sd-series-1.mjs', '--dataset', 'production', '--write'
 run('scripts/seed-article-sd-series-2.mjs', '--dataset', 'production', '--write');
 run('scripts/seed-article-sd-series-3.mjs', '--dataset', 'production', '--write');
 run('scripts/seed-article-sd-series-4.mjs', '--dataset', 'production', '--write');
+run('scripts/seed-article-editing-engines.mjs', '--dataset', 'production', '--write');
 
 // 3. EIP Series Navigation Callouts
 run('scripts/patch-eip-callouts.mjs', '--dataset', 'production', '--write');
