@@ -1,0 +1,2054 @@
+{
+  "_id": "article-case-study-architecture-of-editing-engines",
+  "_type": "article",
+  "title": "Demystifying System Design Archetypes: Architecture of Editing Engines",
+  "slug": {
+    "_type": "slug",
+    "current": "case-study-architecture-of-editing-engines"
+  },
+  "format": "case-study",
+  "difficulty": "Advanced",
+  "featured": false,
+  "publishedAt": "2026-12-15T20:45:00.000Z",
+  "readingTime": "16 min read",
+  "summary": "Complex interactive editors expose how data structures, algorithms, and structured state mutations scale into distributed system design archetypes—from N-ary trees and piece tables to OT/CRDTs, operation logs, and snapshots.",
+  "primaryTopic": {
+    "_type": "reference",
+    "_ref": "topic-distributed-systems"
+  },
+  "relatedTopics": [
+    {
+      "_type": "reference",
+      "_ref": "domain-system-design",
+      "_key": "rel-domain-sd"
+    },
+    {
+      "_type": "reference",
+      "_ref": "topic-architectural-patterns",
+      "_key": "rel-topic-ap"
+    }
+  ],
+  "topics": [
+    "System Design",
+    "Distributed Systems",
+    "Architectural Archetypes",
+    "Editing Engines",
+    "Data Structures"
+  ],
+  "technologies": [
+    "N-ary Trees",
+    "Ropes",
+    "Piece Tables",
+    "AST",
+    "OT",
+    "CRDTs",
+    "Vector Clocks",
+    "Operation Logs"
+  ],
+  "repositoryUrl": "https://github.com/eiakoji-me/wiki-eiakoji-me",
+  "seo": {
+    "_type": "seo",
+    "title": "Architecture of Editing Engines: From Data Structures to Scale",
+    "description": "A case study on editing engines tracing how document trees, ropes, piece tables, structured mutations, OT/CRDTs, and operation logs derive distributed archetypes."
+  },
+  "body": [
+    {
+      "_key": "h2-ds-to-archetypes",
+      "_type": "block",
+      "style": "h2",
+      "children": [
+        {
+          "_key": "h2-ds-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "From Data Structures to System Design Archetypes"
+        }
+      ]
+    },
+    {
+      "_key": "p-1",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-1-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Algorithmic patterns for solving computational problems using specific data structures have been extensively studied and classified. Trees, graphs, hash tables, and other structures provide well-understood mechanisms for organizing data, while algorithms define the operations and transformations performed upon them."
+        }
+      ]
+    },
+    {
+      "_key": "p-2",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-2-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "At the level of systems architecture, similar recurring patterns emerge. Distributed caching, partitioned state, event-driven workflows, and real-time synchronization are recognizable architectural archetypes, each addressing a particular family of constraints."
+        }
+      ]
+    },
+    {
+      "_key": "p-3",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-3-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "The relationship between these levels of abstraction is worth examining."
+        }
+      ]
+    },
+    {
+      "_key": "p-4",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-4-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "A distributed system does not exist independently of the state it manages. Before deciding how data should be partitioned, replicated, synchronized, or persisted, one must establish how that data is represented and modified."
+        }
+      ]
+    },
+    {
+      "_key": "p-5",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-5-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Consider Google Docs, Figma, Lucidchart, and modern code editors such as VS Code and IntelliJ IDEA. Though their product capabilities differ substantially, they share a foundational problem: "
+        },
+        {
+          "_key": "p-5-s2",
+          "_type": "span",
+          "marks": ["strong"],
+          "text": "representing complex, mutable application state and supporting efficient, well-defined transformations against it."
+        }
+      ]
+    },
+    {
+      "_key": "p-6",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-6-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Their architectures can be understood through a progression:"
+        }
+      ]
+    },
+    {
+      "_key": "p-7",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-7-s1",
+          "_type": "span",
+          "marks": ["strong"],
+          "text": "Data Structures → Algorithms → State Mutations → Architectural Mechanisms → System Design Archetypes"
+        }
+      ]
+    },
+    {
+      "_key": "p-8",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-8-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "This progression is not strictly linear. Architectural requirements influence data structure selection, while computational constraints shape higher-level design decisions. Nevertheless, it provides a useful method for deriving architectures from first principles rather than assembling familiar infrastructure components."
+        }
+      ]
+    },
+    {
+      "_key": "img-f01",
+      "_type": "imageWithAlt",
+      "alt": "Diagram showing progression from Data Structures to Algorithms, State Mutations, Architectural Mechanisms, and System Design Archetypes.",
+      "caption": "Figure F01 — From Data Structures to System Architecture: The relationship between state representation, algorithms, mutation semantics, and architectural mechanisms."
+    },
+    {
+      "_key": "p-9",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-9-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "The editing engine provides a useful case study for examining this relationship."
+        }
+      ]
+    },
+    {
+      "_key": "h2-representing-state",
+      "_type": "block",
+      "style": "h2",
+      "children": [
+        {
+          "_key": "h2-rep-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "The Editing Engine: Representing Structured State"
+        }
+      ]
+    },
+    {
+      "_key": "p-10",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-10-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "A naive implementation of a text editor might represent an entire document as one contiguous string."
+        }
+      ]
+    },
+    {
+      "_key": "p-11",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-11-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "For small documents, this model is straightforward. However, as documents grow and acquire formatting, tables, images, and nested structures, its limitations become increasingly apparent."
+        }
+      ]
+    },
+    {
+      "_key": "p-12",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-12-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Consider a document containing a heading, a paragraph with bold text, and a table. A flat sequence of characters does not independently represent the semantic relationships between these elements."
+        }
+      ]
+    },
+    {
+      "_key": "p-13",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-13-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "A more useful abstraction is the "
+        },
+        {
+          "_key": "p-13-s2",
+          "_type": "span",
+          "marks": ["strong"],
+          "text": "structured document model"
+        },
+        {
+          "_key": "p-13-s3",
+          "_type": "span",
+          "marks": [],
+          "text": "."
+        }
+      ]
+    },
+    {
+      "_key": "p-14",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-14-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Modern rich-text editors commonly represent their contents using hierarchical nodes, conceptually similar to an Abstract Syntax Tree (AST) in compiler design."
+        }
+      ]
+    },
+    {
+      "_key": "p-15",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-15-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "A simplified document might be represented as:"
+        }
+      ]
+    },
+    {
+      "_key": "cb-doc-tree",
+      "_type": "codeBlock",
+      "language": "text",
+      "filename": "Structured Document Tree",
+      "code": "Document (doc_99)\n├── Heading (h1)\n│   └── Text: \"Architecture Spec\"\n├── Paragraph (p1)\n│   ├── Text: \"Distributed \"\n│   └── Bold Text: \"Systems\"\n└── Table (t1)\n    ├── Row (r1)\n    │   ├── Cell (c1)\n    │   └── Cell (c2)\n    └── Row (r2)"
+    },
+    {
+      "_key": "p-16",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-16-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "The document is now an N-ary tree: each node may contain multiple children, and parent-child relationships express structural containment."
+        }
+      ]
+    },
+    {
+      "_key": "p-17",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-17-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Node attributes and inline formatting marks provide additional semantics. A heading has a level; a paragraph may have an alignment; a text run may carry bold, italic, or hyperlink annotations."
+        }
+      ]
+    },
+    {
+      "_key": "p-18",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-18-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "This model resembles the structure of Microsoft Word's Office Open XML representation, where paragraphs, text runs, and formatting properties are explicitly represented. The persisted XML format is not necessarily identical to the editor's in-memory model, but the structural principle is similar."
+        }
+      ]
+    },
+    {
+      "_key": "p-19",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-19-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "The tree also makes document correctness more explicit. A schema can constrain which node types may contain others. For example, a table row may require table cells, while a paragraph may permit only inline content."
+        }
+      ]
+    },
+    {
+      "_key": "p-20",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-20-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "These constraints establish the conditions under which a document remains structurally valid."
+        }
+      ]
+    },
+    {
+      "_key": "img-f02",
+      "_type": "imageWithAlt",
+      "alt": "Visual document rendered content mapped via parse and normalize into a hierarchical Structured Document Model tree.",
+      "caption": "Figure F02 — Rendered Document vs. Structured Object Model: A visual document mapped to its underlying hierarchy of nodes, attributes, and text runs."
+    },
+    {
+      "_key": "h3-rep-not-rendering",
+      "_type": "block",
+      "style": "h3",
+      "children": [
+        {
+          "_key": "h3-rnr-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Representation is not rendering"
+        }
+      ]
+    },
+    {
+      "_key": "p-21",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-21-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "An important distinction is that the document model and its visual representation are separate concerns."
+        }
+      ]
+    },
+    {
+      "_key": "p-22",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-22-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "The model describes "
+        },
+        {
+          "_key": "p-22-s2",
+          "_type": "span",
+          "marks": ["em"],
+          "text": "what the document contains"
+        },
+        {
+          "_key": "p-22-s3",
+          "_type": "span",
+          "marks": [],
+          "text": ". The renderer determines "
+        },
+        {
+          "_key": "p-22-s4",
+          "_type": "span",
+          "marks": ["em"],
+          "text": "how that content appears"
+        },
+        {
+          "_key": "p-22-s5",
+          "_type": "span",
+          "marks": [],
+          "text": "."
+        }
+      ]
+    },
+    {
+      "_key": "p-23",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-23-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "For a browser-based editor, rendering may involve DOM elements, Canvas, or other rendering techniques. The editing engine maintains its own logical state and translates that state into visual output."
+        }
+      ]
+    },
+    {
+      "_key": "p-24",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-24-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "This separation permits the same underlying document model to support different display environments, serialization formats, and editing interfaces."
+        }
+      ]
+    },
+    {
+      "_key": "h2-addressability",
+      "_type": "block",
+      "style": "h2",
+      "children": [
+        {
+          "_key": "h2-addr-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Addressability, Indexing, and Efficient Mutation"
+        }
+      ]
+    },
+    {
+      "_key": "p-25",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-25-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Representing content as a tree solves the problem of structural organization. It does not, by itself, guarantee efficient access or mutation."
+        }
+      ]
+    },
+    {
+      "_key": "p-26",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-26-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Suppose a document contains 10,000 paragraphs and a user modifies paragraph "
+        },
+        {
+          "_key": "p-26-s2",
+          "_type": "span",
+          "marks": ["code"],
+          "text": "p8421"
+        },
+        {
+          "_key": "p-26-s3",
+          "_type": "span",
+          "marks": [],
+          "text": "."
+        }
+      ]
+    },
+    {
+      "_key": "p-27",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-27-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "A naive tree traversal may require inspecting numerous nodes before locating the target. If nodes have stable identifiers, an auxiliary index can provide direct access."
+        }
+      ]
+    },
+    {
+      "_key": "p-28",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-28-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "A simplified Java representation might be:"
+        }
+      ]
+    },
+    {
+      "_key": "cb-doc-node-java",
+      "_type": "codeBlock",
+      "language": "java",
+      "filename": "DocumentNode.java",
+      "code": "record DocumentNode(\n    String id,\n    NodeType type,\n    Map<String, Object> attributes,\n    List<DocumentNode> children\n) {}\n\nMap<String, DocumentNode> nodeIndex = new HashMap<>();"
+    },
+    {
+      "_key": "p-29",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-29-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "The index maps a node identifier to its corresponding object."
+        }
+      ]
+    },
+    {
+      "_key": "cb-node-lookup-java",
+      "_type": "codeBlock",
+      "language": "java",
+      "filename": "NodeIndexLookup.java",
+      "code": "DocumentNode node = nodeIndex.get(\"p8421\");"
+    },
+    {
+      "_key": "p-30",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-30-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Hash-map lookup is expected O(1) under ordinary assumptions, although pathological collisions and implementation details can affect worst-case behavior."
+        }
+      ]
+    },
+    {
+      "_key": "p-31",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-31-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "The distinction is important: "
+        },
+        {
+          "_key": "p-31-s2",
+          "_type": "span",
+          "marks": ["strong"],
+          "text": "constant-time node lookup does not imply constant-time node mutation."
+        }
+      ]
+    },
+    {
+      "_key": "p-32",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-32-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Changing an attribute on a mutable node may be inexpensive. Inserting a child into an array-backed list may require shifting elements. Moving a subtree can require updating parent references, child order, and auxiliary indexes."
+        }
+      ]
+    },
+    {
+      "_key": "p-33",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-33-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Persistent immutable document models may additionally require rebuilding portions of the tree."
+        }
+      ]
+    },
+    {
+      "_key": "img-f03",
+      "_type": "imageWithAlt",
+      "alt": "Diagram showing Current State S(t), an insert_text operation, New State S(t+1), and the Validate, Transform, and Apply mutation steps.",
+      "caption": "Figure F03 — The Tree and Node Index: A hierarchical document model paired with an auxiliary map for node addressability."
+    },
+    {
+      "_key": "h3-efficient-text",
+      "_type": "block",
+      "style": "h3",
+      "children": [
+        {
+          "_key": "h3-et-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "1. Efficient text manipulation"
+        }
+      ]
+    },
+    {
+      "_key": "p-34",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-34-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Another problem remains: how should the editor represent the text contained within individual nodes?"
+        }
+      ]
+    },
+    {
+      "_key": "p-35",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-35-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "A paragraph could hold a contiguous character array. But inserting characters in the middle of a large array may require shifting subsequent elements, producing O(N) work."
+        }
+      ]
+    },
+    {
+      "_key": "p-36",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-36-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Specialized text structures can reduce this cost."
+        }
+      ]
+    },
+    {
+      "_key": "p-37",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-37-s1",
+          "_type": "span",
+          "marks": ["strong"],
+          "text": "Ropes"
+        },
+        {
+          "_key": "p-37-s2",
+          "_type": "span",
+          "marks": [],
+          "text": " organize text into a tree of smaller strings. Balanced implementations support operations such as insertion, deletion, and splitting without routinely copying the entire text buffer."
+        }
+      ]
+    },
+    {
+      "_key": "p-38",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-38-s1",
+          "_type": "span",
+          "marks": ["strong"],
+          "text": "Piece tables"
+        },
+        {
+          "_key": "p-38-s2",
+          "_type": "span",
+          "marks": [],
+          "text": " maintain references to segments of an original buffer and an append-only buffer containing inserted text. Editing changes the sequence of pieces rather than repeatedly rewriting the original content."
+        }
+      ]
+    },
+    {
+      "_key": "p-39",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-39-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "These mechanisms are especially relevant to code editors, where files may be large and character-level mutations frequent."
+        }
+      ]
+    },
+    {
+      "_key": "p-40",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-40-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Neither structure is universally superior. Ropes introduce balancing and tree-maintenance costs; piece tables require managing potentially fragmented piece sequences and efficient position lookup."
+        }
+      ]
+    },
+    {
+      "_key": "h3-choosing-structures",
+      "_type": "block",
+      "style": "h3",
+      "children": [
+        {
+          "_key": "h3-cs-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "2. Choosing structures by operation profile"
+        }
+      ]
+    },
+    {
+      "_key": "tbl-t01",
+      "_type": "table",
+      "caption": "Table T01 — Data Structures and Their Application Responsibilities.",
+      "hasHeaderRow": true,
+      "rows": [
+        {
+          "_key": "t01-h",
+          "cells": [
+            "Data structure",
+            "Algorithms / operations",
+            "Application mechanism"
+          ]
+        },
+        {
+          "_key": "t01-1",
+          "cells": [
+            "N-ary Tree",
+            "Traversal, insertion, reparenting, subtree manipulation",
+            "Document hierarchy, structured content"
+          ]
+        },
+        {
+          "_key": "t01-2",
+          "cells": [
+            "Hash Map",
+            "Hash-based lookup, indexing, updates",
+            "Direct node addressability by ID"
+          ]
+        },
+        {
+          "_key": "t01-3",
+          "cells": [
+            "Rope",
+            "Split, concatenate, insert, delete",
+            "Efficient editing of large text buffers"
+          ]
+        },
+        {
+          "_key": "t01-4",
+          "cells": [
+            "Piece Table",
+            "Piece insertion, splitting, range deletion",
+            "Incremental text editing without rewriting the original buffer"
+          ]
+        },
+        {
+          "_key": "t01-5",
+          "cells": [
+            "Graph",
+            "Traversal, dependency analysis, edge updates",
+            "Diagram connectivity, object references"
+          ]
+        },
+        {
+          "_key": "t01-6",
+          "cells": [
+            "Abstract Syntax Tree",
+            "Parsing, tree traversal, structural transformation",
+            "Code analysis, refactoring, semantic operations"
+          ]
+        },
+        {
+          "_key": "t01-7",
+          "cells": [
+            "Ordered Log",
+            "Append, sequential replay, checkpointing",
+            "Operation history, state reconstruction, versioning"
+          ]
+        }
+      ]
+    },
+    {
+      "_key": "p-41",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-41-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "The appropriate choice depends on the dominant operations. An editor optimized for manipulating large text buffers may require a different internal representation from a diagram editor that primarily moves and connects discrete objects."
+        }
+      ]
+    },
+    {
+      "_key": "h2-state-transformations",
+      "_type": "block",
+      "style": "h2",
+      "children": [
+        {
+          "_key": "h2-st-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Editing as a Sequence of State Transformations"
+        }
+      ]
+    },
+    {
+      "_key": "p-42",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-42-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Once the document model has been established, editing becomes a problem of applying valid transformations against structured state."
+        }
+      ]
+    },
+    {
+      "_key": "p-43",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-43-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Consider a user placing the cursor inside a paragraph and pressing Enter."
+        }
+      ]
+    },
+    {
+      "_key": "p-44",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-44-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "In a flat text representation, this might appear to be the insertion of a newline character."
+        }
+      ]
+    },
+    {
+      "_key": "p-45",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-45-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "In a structured editor, it can produce an entirely different operation: splitting one paragraph node into two."
+        }
+      ]
+    },
+    {
+      "_key": "cb-split-block",
+      "_type": "codeBlock",
+      "language": "text",
+      "filename": "Paragraph Split Operation",
+      "code": "Before:\nParagraph p1\n└── \"Distributed |systems\"\nOperation:\nSPLIT_BLOCK(p1, offset=12)\nAfter:\nParagraph p1\n└── \"Distributed \"\nParagraph p2\n└── \"systems\""
+    },
+    {
+      "_key": "p-46",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-46-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "The editing engine interprets the user command, determines the relevant document context, constructs a mutation, and applies it while preserving the document schema."
+        }
+      ]
+    },
+    {
+      "_key": "p-47",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-47-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "The distinction between a user command and its resulting operation is significant."
+        }
+      ]
+    },
+    {
+      "_key": "p-48",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-48-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Clicking a Bold button is a user command. The resulting mutation might be:"
+        }
+      ]
+    },
+    {
+      "_key": "cb-add-mark",
+      "_type": "codeBlock",
+      "language": "json",
+      "filename": "add-mark-mutation.json",
+      "code": "{\n  \"type\": \"ADD_MARK\",\n  \"nodeId\": \"p1\",\n  \"start\": 12,\n  \"end\": 19,\n  \"mark\": \"bold\"\n}"
+    },
+    {
+      "_key": "p-49",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-49-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Similarly, inserting text, removing content, moving a paragraph, or resizing a canvas object can be expressed through structured operations."
+        }
+      ]
+    },
+    {
+      "_key": "img-f04",
+      "_type": "imageWithAlt",
+      "alt": "Before and after document tree diagram showing a single paragraph node split into two nodes by an insert newline operation.",
+      "caption": "Figure F04 — Editing as a Tree Transformation: A user interaction converted into a structural mutation, showing the before-and-after document models."
+    },
+    {
+      "_key": "h3-editing-transactions",
+      "_type": "block",
+      "style": "h3",
+      "children": [
+        {
+          "_key": "h3-etx-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Editing transactions"
+        }
+      ]
+    },
+    {
+      "_key": "p-50",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-50-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Some user actions require multiple low-level mutations."
+        }
+      ]
+    },
+    {
+      "_key": "p-51",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-51-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Pasting a formatted paragraph, for example, may involve creating nodes, inserting text, applying formatting marks, and updating the selection."
+        }
+      ]
+    },
+    {
+      "_key": "p-52",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-52-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "The editing engine can group these changes into a logical transaction. The transaction may then be validated against schema rules, applied to the document model, and recorded for undo/redo."
+        }
+      ]
+    },
+    {
+      "_key": "p-53",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-53-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "This local transaction is distinct from an ACID database transaction. Its atomicity and visibility guarantees depend on the editor's implementation."
+        }
+      ]
+    },
+    {
+      "_key": "p-54",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-54-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "The central principle remains:"
+        }
+      ]
+    },
+    {
+      "_key": "p-55",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-55-s1",
+          "_type": "span",
+          "marks": ["strong"],
+          "text": "An editing operation is a well-defined transformation of structured application state."
+        }
+      ]
+    },
+    {
+      "_key": "p-56",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-56-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "This is a more useful abstraction than attempting to discover every change by comparing complete document snapshots."
+        }
+      ]
+    },
+    {
+      "_key": "h2-generalizing",
+      "_type": "block",
+      "style": "h2",
+      "children": [
+        {
+          "_key": "h2-gen-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Generalizing the Model Across Applications"
+        }
+      ]
+    },
+    {
+      "_key": "p-57",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-57-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "The same foundational ideas appear in multiple application families, although the structures and operations differ."
+        }
+      ]
+    },
+    {
+      "_key": "h3-rich-text",
+      "_type": "block",
+      "style": "h3",
+      "children": [
+        {
+          "_key": "h3-rt-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "1. Rich-text editors: document trees"
+        }
+      ]
+    },
+    {
+      "_key": "p-58",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-58-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Google Docs-style applications primarily manipulate ordered document content: paragraphs, headings, tables, text runs, and formatting attributes."
+        }
+      ]
+    },
+    {
+      "_key": "p-59",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-59-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "The tree represents logical containment and document order. Editing operations modify text, structure, or formatting."
+        }
+      ]
+    },
+    {
+      "_key": "h3-visual-design",
+      "_type": "block",
+      "style": "h3",
+      "children": [
+        {
+          "_key": "h3-vd-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "2. Visual design tools: scene graphs and object hierarchies"
+        }
+      ]
+    },
+    {
+      "_key": "p-60",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-60-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "A Figma-style canvas operates on frames, groups, layers, text elements, and geometric objects."
+        }
+      ]
+    },
+    {
+      "_key": "p-61",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-61-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Its logical model can be illustrated as:"
+        }
+      ]
+    },
+    {
+      "_key": "cb-scene-hierarchy",
+      "_type": "codeBlock",
+      "language": "text",
+      "filename": "Scene Hierarchy Model",
+      "code": "Canvas\n├── Frame A\n│   ├── Rectangle r1\n│   ├── Text t1\n│   └── Component Instance c1\n└── Frame B\n    └── Rectangle r2"
+    },
+    {
+      "_key": "p-62",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-62-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Each object may have properties describing position, dimensions, rotation, opacity, and appearance."
+        }
+      ]
+    },
+    {
+      "_key": "p-63",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-63-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Moving a rectangle changes geometric attributes. Grouping objects changes hierarchical relationships. Component instances may introduce references to shared definitions."
+        }
+      ]
+    },
+    {
+      "_key": "p-64",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-64-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "The application therefore combines a scene hierarchy with additional relationships that can be modeled as graph-like references."
+        }
+      ]
+    },
+    {
+      "_key": "p-65",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-65-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Figma has publicly described a tree of document objects and an addressable object-property representation. The example here illustrates those concepts rather than reproducing its proprietary implementation."
+        }
+      ]
+    },
+    {
+      "_key": "h3-diagramming",
+      "_type": "block",
+      "style": "h3",
+      "children": [
+        {
+          "_key": "h3-diag-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "3. Diagramming tools: graphs and connectivity"
+        }
+      ]
+    },
+    {
+      "_key": "p-66",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-66-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "A Lucidchart-style application introduces another important relationship: explicit connections between objects."
+        }
+      ]
+    },
+    {
+      "_key": "p-67",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-67-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "A workflow diagram may contain nodes representing activities and directed edges representing transitions."
+        }
+      ]
+    },
+    {
+      "_key": "p-68",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-68-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "The data model must preserve both object properties and graph relationships."
+        }
+      ]
+    },
+    {
+      "_key": "p-69",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-69-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Deleting a node may require updating incident edges. Moving a shape can require recomputing connector geometry. Changing a connection may alter the semantics of the diagram itself."
+        }
+      ]
+    },
+    {
+      "_key": "p-70",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-70-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "A tree alone is insufficient to express all these relationships naturally."
+        }
+      ]
+    },
+    {
+      "_key": "h3-code-editors",
+      "_type": "block",
+      "style": "h3",
+      "children": [
+        {
+          "_key": "h3-ce-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "4. Code editors: text models and syntax trees"
+        }
+      ]
+    },
+    {
+      "_key": "p-71",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-71-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "VS Code and IntelliJ IDEA provide another instructive contrast."
+        }
+      ]
+    },
+    {
+      "_key": "p-72",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-72-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "A source-code editor must efficiently manipulate text while also understanding programming-language structure."
+        }
+      ]
+    },
+    {
+      "_key": "p-73",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-73-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "These responsibilities may involve distinct internal representations:"
+        }
+      ]
+    },
+    {
+      "_key": "p-74",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-74-s1",
+          "_type": "span",
+          "marks": ["strong"],
+          "text": "Text buffer → Parser → Syntax tree → Symbol index → Semantic analysis"
+        }
+      ]
+    },
+    {
+      "_key": "p-75",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-75-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "The text buffer supports character-level editing. A syntax tree represents classes, methods, expressions, and declarations. Symbol indexes support reference resolution and navigation."
+        }
+      ]
+    },
+    {
+      "_key": "p-76",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-76-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Autocomplete provides a practical illustration: the editor identifies the cursor context, while language analysis determines which methods, variables, or symbols are valid candidates."
+        }
+      ]
+    },
+    {
+      "_key": "p-77",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-77-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "This additional intelligence is made possible by combining data structures and incremental algorithms; it is not simply a property of the text buffer."
+        }
+      ]
+    },
+    {
+      "_key": "img-f05",
+      "_type": "imageWithAlt",
+      "alt": "Four-panel comparison showing editing models across rich-text document trees, design canvas scene hierarchies, diagram graphs, and code editor AST pipelines.",
+      "caption": "Figure F05 — Editing Models Across Applications: Document trees, scene hierarchies, relationship graphs, and code-editor representations."
+    },
+    {
+      "_key": "tbl-t02",
+      "_type": "table",
+      "caption": "Table T02 — Application Families and Their Editing Models.",
+      "hasHeaderRow": true,
+      "rows": [
+        {
+          "_key": "t02-h",
+          "cells": [
+            "Application family",
+            "Dominant state representation",
+            "Typical mutation"
+          ]
+        },
+        {
+          "_key": "t02-1",
+          "cells": [
+            "Rich-text editors",
+            "Ordered document tree",
+            "Split paragraph, format range"
+          ]
+        },
+        {
+          "_key": "t02-2",
+          "cells": [
+            "Design canvases",
+            "Scene hierarchy and object references",
+            "Move, resize, transform"
+          ]
+        },
+        {
+          "_key": "t02-3",
+          "cells": [
+            "Diagram editors",
+            "Objects and connectivity graph",
+            "Add edge, reconnect node"
+          ]
+        },
+        {
+          "_key": "t02-4",
+          "cells": [
+            "Code editors",
+            "Text buffer and parsed syntax structures",
+            "Insert text, refactor symbol"
+          ]
+        }
+      ]
+    },
+    {
+      "_key": "p-78",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-78-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "The commonality is not identical implementation. It is the separation of state representation from operations against that state."
+        }
+      ]
+    },
+    {
+      "_key": "h2-shared-and-durable",
+      "_type": "block",
+      "style": "h2",
+      "children": [
+        {
+          "_key": "h2-sd-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "When Local State Becomes Shared and Durable"
+        }
+      ]
+    },
+    {
+      "_key": "p-79",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-79-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "The preceding mechanisms explain how a single editing engine can represent and manipulate content."
+        }
+      ]
+    },
+    {
+      "_key": "p-80",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-80-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Additional constraints emerge when multiple users or autonomous agents modify the same state, or when the application must preserve and recover historical versions."
+        }
+      ]
+    },
+    {
+      "_key": "p-81",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-81-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "The underlying mutation model becomes the foundation for these higher-level architectural mechanisms."
+        }
+      ]
+    },
+    {
+      "_key": "h3-concurrent-ops",
+      "_type": "block",
+      "style": "h3",
+      "children": [
+        {
+          "_key": "h3-co-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "1. Concurrent operations and causality"
+        }
+      ]
+    },
+    {
+      "_key": "p-82",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-82-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Suppose Alice and Bob independently modify the same paragraph."
+        }
+      ]
+    },
+    {
+      "_key": "p-83",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-83-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Alice inserts text while Bob deletes an overlapping range. Both operations originate from an earlier document state."
+        }
+      ]
+    },
+    {
+      "_key": "p-84",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-84-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Stable node identifiers can help determine which object is being modified, but they do not independently resolve conflicting changes within that object."
+        }
+      ]
+    },
+    {
+      "_key": "p-85",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-85-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "The system must establish how concurrent operations are reconciled."
+        }
+      ]
+    },
+    {
+      "_key": "p-86",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-86-s1",
+          "_type": "span",
+          "marks": ["strong"],
+          "text": "Operational Transformation (OT)"
+        },
+        {
+          "_key": "p-86-s2",
+          "_type": "span",
+          "marks": [],
+          "text": " transforms operations relative to other concurrent modifications, commonly using an authoritative operation history or coordination protocol."
+        }
+      ]
+    },
+    {
+      "_key": "p-87",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-87-s1",
+          "_type": "span",
+          "marks": ["strong"],
+          "text": "Conflict-Free Replicated Data Types (CRDTs)"
+        },
+        {
+          "_key": "p-87-s2",
+          "_type": "span",
+          "marks": [],
+          "text": " define mergeable data structures and operations designed to converge under their specified consistency and delivery assumptions."
+        }
+      ]
+    },
+    {
+      "_key": "p-88",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-88-s1",
+          "_type": "span",
+          "marks": ["strong"],
+          "text": "Vector clocks"
+        },
+        {
+          "_key": "p-88-s2",
+          "_type": "span",
+          "marks": [],
+          "text": " address a related question: whether events are causally ordered or concurrent. They do not independently determine how conflicting modifications should be merged."
+        }
+      ]
+    },
+    {
+      "_key": "p-89",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-89-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "These mechanisms therefore solve distinct problems. OT and CRDTs concern concurrent state modification; vector clocks provide causal information that may inform distributed coordination."
+        }
+      ]
+    },
+    {
+      "_key": "h3-persistence-logs",
+      "_type": "block",
+      "style": "h3",
+      "children": [
+        {
+          "_key": "h3-pl-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "2. Persistence through operation logs"
+        }
+      ]
+    },
+    {
+      "_key": "p-90",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-90-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Structured mutations can also support document versioning."
+        }
+      ]
+    },
+    {
+      "_key": "p-91",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-91-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Rather than storing a complete copy after every small edit, an application can persist committed operations as immutable delta records."
+        }
+      ]
+    },
+    {
+      "_key": "cb-op-log",
+      "_type": "codeBlock",
+      "language": "json",
+      "filename": "operation-log-record.json",
+      "code": "{\n  \"documentId\": \"doc_99\",\n  \"revision\": 104,\n  \"operationId\": \"op_8421\",\n  \"operation\": {\n    \"type\": \"INSERT_TEXT\",\n    \"nodeId\": \"p1\",\n    \"offset\": 12,\n    \"text\": \"distributed \"\n  }\n}"
+    },
+    {
+      "_key": "p-92",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-92-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Reconstructing a document then becomes a matter of loading an appropriate snapshot and replaying the subsequent committed operations in order."
+        }
+      ]
+    },
+    {
+      "_key": "eq-snapshot-replay",
+      "_type": "equation",
+      "latex": "D_n = \\operatorname{Apply}(S_k, \\Delta_{k+1}, \\dots, \\Delta_n)",
+      "caption": "Document state reconstruction from a baseline snapshot S_k and ordered subsequent committed mutations."
+    },
+    {
+      "_key": "li-eq-1",
+      "_type": "block",
+      "style": "normal",
+      "listItem": "bullet",
+      "level": 1,
+      "children": [
+        {
+          "_key": "li-eq-1-s1",
+          "_type": "span",
+          "marks": ["code"],
+          "text": "D_n"
+        },
+        {
+          "_key": "li-eq-1-s2",
+          "_type": "span",
+          "marks": [],
+          "text": " — the reconstructed document state at revision n."
+        }
+      ]
+    },
+    {
+      "_key": "li-eq-2",
+      "_type": "block",
+      "style": "normal",
+      "listItem": "bullet",
+      "level": 1,
+      "children": [
+        {
+          "_key": "li-eq-2-s1",
+          "_type": "span",
+          "marks": ["code"],
+          "text": "S_k"
+        },
+        {
+          "_key": "li-eq-2-s2",
+          "_type": "span",
+          "marks": [],
+          "text": " — the snapshot at revision k."
+        }
+      ]
+    },
+    {
+      "_key": "li-eq-3",
+      "_type": "block",
+      "style": "normal",
+      "listItem": "bullet",
+      "level": 1,
+      "children": [
+        {
+          "_key": "li-eq-3-s1",
+          "_type": "span",
+          "marks": ["code"],
+          "text": "Δ_{k+1}, ..., Δ_n"
+        },
+        {
+          "_key": "li-eq-3-s2",
+          "_type": "span",
+          "marks": [],
+          "text": " — the ordered, committed mutations applied after that snapshot."
+        }
+      ]
+    },
+    {
+      "_key": "p-93",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-93-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Periodic snapshots bound reconstruction costs. The operation log preserves the history needed for replay, recovery, and historical version access according to the application's retention policy."
+        }
+      ]
+    },
+    {
+      "_key": "h3-arch-progression",
+      "_type": "block",
+      "style": "h3",
+      "children": [
+        {
+          "_key": "h3-ap-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "3. The architectural progression"
+        }
+      ]
+    },
+    {
+      "_key": "p-94",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-94-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "The local editing engine now connects naturally to broader systems design archetypes."
+        }
+      ]
+    },
+    {
+      "_key": "img-f06",
+      "_type": "imageWithAlt",
+      "alt": "End-to-end distributed collaborative editing architecture showing Clients, Edge entry, Real-time Collaboration Layer with Room Coordinators, Distributed Cache Layer, Storage & Data Layer, Background Services, Edit Workflow, Versioned Document State, and Data Model.",
+      "caption": "Figure F06 — From Local Mutation to Distributed State: Editing operations, concurrent reconciliation, durable operation logs, and snapshots."
+    },
+    {
+      "_key": "tbl-t03",
+      "_type": "table",
+      "caption": "Table T03 — From Application Constraints to Architectural Mechanisms.",
+      "hasHeaderRow": true,
+      "rows": [
+        {
+          "_key": "t03-h",
+          "cells": [
+            "Constraint introduced",
+            "Architectural mechanism",
+            "Broader archetype"
+          ]
+        },
+        {
+          "_key": "t03-1",
+          "cells": [
+            "Multiple concurrent actors",
+            "OT/CRDT, coordination",
+            "Real-Time Shared State"
+          ]
+        },
+        {
+          "_key": "t03-2",
+          "cells": [
+            "Durable historical revisions",
+            "Delta logs, snapshots",
+            "Partitioned & Replicated State"
+          ]
+        },
+        {
+          "_key": "t03-3",
+          "cells": [
+            "Frequent access to shared state",
+            "Caching and materialization",
+            "Distributed Cache"
+          ]
+        },
+        {
+          "_key": "t03-4",
+          "cells": [
+            "Distribution across servers",
+            "Sharding, replication, ownership",
+            "Partitioned & Replicated State"
+          ]
+        }
+      ]
+    },
+    {
+      "_key": "p-95",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-95-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "These are not automatic implementation requirements. A single-user desktop editor may need none of the distributed coordination mechanisms. A collaborative application must select mechanisms based on its concurrency, latency, consistency, durability, and scale requirements."
+        }
+      ]
+    },
+    {
+      "_key": "p-96",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-96-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "The data model does not uniquely determine the system architecture. It establishes the foundation on which architectural decisions are made."
+        }
+      ]
+    },
+    {
+      "_key": "h2-first-principles",
+      "_type": "block",
+      "style": "h2",
+      "children": [
+        {
+          "_key": "h2-fp-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "From First Principles to Architectural Design"
+        }
+      ]
+    },
+    {
+      "_key": "p-97",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-97-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "The progression from data structures and algorithms to system design archetypes is not merely a change in scale. It is a progression from representing and transforming state to coordinating, persisting, and distributing those transformations under increasingly demanding constraints."
+        }
+      ]
+    },
+    {
+      "_key": "p-98",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-98-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "An editing engine demonstrates this relationship particularly well."
+        }
+      ]
+    },
+    {
+      "_key": "p-99",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-99-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "A hierarchical object model establishes structure. Indexes provide addressability. Specialized buffers improve mutation performance. Transactions preserve local consistency. Concurrency-control mechanisms reconcile independent changes. Operation logs and snapshots make committed state recoverable."
+        }
+      ]
+    },
+    {
+      "_key": "p-100",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-100-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "Each mechanism addresses a specific computational or operational problem."
+        }
+      ]
+    },
+    {
+      "_key": "p-101",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-101-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "The same reasoning can be applied to other system families. A reservation platform must model inventory and exclusive ownership. A workflow engine must represent states, transitions, and recovery actions. A distributed cache must represent keys, ownership, eviction, and freshness."
+        }
+      ]
+    },
+    {
+      "_key": "p-102",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-102-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "The architectural questions differ, but the method remains consistent:"
+        }
+      ]
+    },
+    {
+      "_key": "p-103",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-103-s1",
+          "_type": "span",
+          "marks": ["strong"],
+          "text": "Establish the state model, define the permitted transformations, identify the correctness properties, and derive the mechanisms required by the workload constraints."
+        }
+      ]
+    },
+    {
+      "_key": "p-104",
+      "_type": "block",
+      "style": "normal",
+      "children": [
+        {
+          "_key": "p-104-s1",
+          "_type": "span",
+          "marks": [],
+          "text": "System design archetypes are most useful when understood through these underlying computational relationships—not merely as reusable diagrams assembled from familiar technologies."
+        }
+      ]
+    }
+  ]
+}
