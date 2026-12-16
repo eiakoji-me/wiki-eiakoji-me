@@ -75,6 +75,12 @@
           "title": "Series III: Applied System Design Playbook & Exercises",
           "href": "/articles/system-design-series-3-playbook/",
           "status": "completed"
+        },
+        {
+          "_key": "nav-sd-4",
+          "title": "Series IV: Workload-Agnostic Reference Template & Execution Paths",
+          "href": "/articles/system-design-series-4-reference-template/",
+          "status": "completed"
         }
       ]
     },
