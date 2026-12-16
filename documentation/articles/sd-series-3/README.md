@@ -22,3 +22,4 @@ This reading suite completes the System Design Learning Series on `wiki.eiakoji.
 - **Series I:** [Classification of Computational Problems](../sd-series-1/README.md) (`/articles/system-design-series-1-classification/`)
 - **Series II:** [Architectural Archetypes Catalog & Derivation](../sd-series-2/README.md) (`/articles/system-design-series-2-archetypes/`)
 - **Current (Series III):** Applied System Design Playbook & Exercises (`/articles/system-design-series-3-playbook/`)
+- **Series IV:** [Workload-Agnostic Reference Template & Execution Paths](../sd-series-4/README.md) (`/articles/system-design-series-4-reference-template/`)
