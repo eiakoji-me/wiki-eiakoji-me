@@ -29,6 +29,7 @@
     "seed:article:sd-series-1": "node scripts/seed-article-sd-series-1.mjs",
     "seed:article:sd-series-2": "node scripts/seed-article-sd-series-2.mjs",
     "seed:article:sd-series-3": "node scripts/seed-article-sd-series-3.mjs",
+    "seed:article:sd-series-4": "node scripts/seed-article-sd-series-4.mjs",
     "patch:eip-callouts": "node scripts/patch-eip-callouts.mjs",
     "seed:taxonomy": "node scripts/seed-taxonomy.mjs",
     "seed:publish": "node scripts/publish-content.mjs",

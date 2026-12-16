@@ -1,0 +1,197 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow-cyan" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,1 L9,5 L0,9 Z" fill="#34D5EB"/>
+    </marker>
+    <marker id="arrow-amber" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,1 L9,5 L0,9 Z" fill="#F59E0B"/>
+    </marker>
+    <marker id="arrow-violet" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,1 L9,5 L0,9 Z" fill="#A78BFA"/>
+    </marker>
+    <marker id="arrow-green" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,1 L9,5 L0,9 Z" fill="#4ADE80"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1920" height="1080" fill="#0D1B2A"/>
+  <rect x="24" y="24" width="1872" height="1032" rx="12" fill="none" stroke="#1E3A5F" stroke-width="2"/>
+
+  <!-- Header -->
+  <text x="60" y="74" fill="#34D5EB" font-size="16" font-weight="700" letter-spacing="2">SYSTEM DESIGN SERIES IV / WORKED MULTI-PATH EXECUTION TRACE</text>
+  <text x="60" y="120" fill="#F8FAFC" font-size="38" font-weight="700">Concurrent Execution Paths &amp; Enterprise Integration Seams</text>
+  <text x="60" y="152" fill="#94A3B8" font-size="18">Multi-Tenant Logistics &amp; Fulfillment Platform: external M2M webhooks, interactive HMI reroutes, and fenced internal workflows running concurrently.</text>
+  <line x1="60" y1="170" x2="1860" y2="170" stroke="#1E3A5F" stroke-width="1.5"/>
+
+  <!-- SWIMLANE 1: PATH A — EXTERNAL M2M INGESTION (y=186..396) -->
+  <rect x="60" y="186" width="1800" height="210" rx="10" fill="#141E2E" stroke="#F59E0B" stroke-width="1.5"/>
+  <text x="86" y="216" fill="#FBBF24" font-size="15" font-weight="700" letter-spacing="1.4">PATH A · EXTERNAL M2M INGESTION (CARRIER STATUS WEBHOOKS &amp; EVENT FEEDS)</text>
+
+  <!-- A1 -->
+  <rect x="86" y="232" width="318" height="146" rx="8" fill="#241E17" stroke="#F59E0B" stroke-width="1.3"/>
+  <text x="104" y="258" fill="#FBBF24" font-size="13" font-weight="700">1. EXTERNAL CARRIER</text>
+  <text x="104" y="284" fill="#F8FAFC" font-size="15" font-weight="600">Asynchronous Webhook Push</text>
+  <text x="104" y="308" fill="#FDE68A" font-size="13">• Vendor-specific status codes</text>
+  <text x="104" y="330" fill="#FDE68A" font-size="13">• Bursty retries under timeout</text>
+  <text x="104" y="352" fill="#FDE68A" font-size="13">• Out-of-order delivery possible</text>
+  <line x1="404" y1="305" x2="438" y2="305" stroke="#F59E0B" stroke-width="2" marker-end="url(#arrow-amber)"/>
+
+  <!-- A2 -->
+  <rect x="444" y="232" width="318" height="146" rx="8" fill="#1A2433" stroke="#F59E0B" stroke-width="1.3"/>
+  <text x="462" y="258" fill="#FBBF24" font-size="13" font-weight="700">2. EDGE LAYER (M2M)</text>
+  <text x="462" y="284" fill="#F8FAFC" font-size="15" font-weight="600">Perimeter Auth &amp; Quotas</text>
+  <text x="462" y="308" fill="#CBD5E1" font-size="13">• WAF framing &amp; size cap</text>
+  <text x="462" y="330" fill="#CBD5E1" font-size="13">• mTLS / HMAC signature check</text>
+  <text x="462" y="352" fill="#CBD5E1" font-size="13">• Per-partner rate limit (isolated)</text>
+  <line x1="762" y1="305" x2="796" y2="305" stroke="#F59E0B" stroke-width="2" marker-end="url(#arrow-amber)"/>
+
+  <!-- A3 -->
+  <rect x="802" y="232" width="318" height="146" rx="8" fill="#1A2433" stroke="#F59E0B" stroke-width="1.3"/>
+  <text x="820" y="258" fill="#FBBF24" font-size="13" font-weight="700">3. M2M ADAPTER + ACL</text>
+  <text x="820" y="284" fill="#F8FAFC" font-size="15" font-weight="600">Fast-Ack Durable Buffer</text>
+  <text x="820" y="308" fill="#CBD5E1" font-size="13">• Channel Adapter (EIP V)</text>
+  <text x="820" y="330" fill="#CBD5E1" font-size="13">• Translator → Canonical Model</text>
+  <text x="820" y="352" fill="#CBD5E1" font-size="13">• 202 Ack → P2P Log / DLQ (EIP II)</text>
+  <line x1="1120" y1="305" x2="1154" y2="305" stroke="#F59E0B" stroke-width="2" marker-end="url(#arrow-amber)"/>
+
+  <!-- A4 -->
+  <rect x="1160" y="232" width="318" height="146" rx="8" fill="#122B28" stroke="#22C55E" stroke-width="1.3"/>
+  <text x="1178" y="258" fill="#4ADE80" font-size="13" font-weight="700">4. COORDINATION → CORE</text>
+  <text x="1178" y="284" fill="#F8FAFC" font-size="15" font-weight="600">Idempotent State Transition</text>
+  <text x="1178" y="308" fill="#D1FAE5" font-size="13">• Competing Consumers (EIP VI)</text>
+  <text x="1178" y="330" fill="#D1FAE5" font-size="13">• Idempotent Receiver (partner,id)</text>
+  <text x="1178" y="352" fill="#D1FAE5" font-size="13">• Monotonic check + ACID DB write</text>
+  <line x1="1478" y1="305" x2="1512" y2="305" stroke="#4ADE80" stroke-width="2" marker-end="url(#arrow-green)"/>
+
+  <!-- A5 -->
+  <rect x="1518" y="232" width="318" height="146" rx="8" fill="#13263A" stroke="#34D5EB" stroke-width="1.3"/>
+  <text x="1536" y="258" fill="#34D5EB" font-size="13" font-weight="700">5. OUTBOX &amp; WIRE TAP</text>
+  <text x="1536" y="284" fill="#F8FAFC" font-size="15" font-weight="600">Fan-Out &amp; Decoupled Ops</text>
+  <text x="1536" y="308" fill="#CBD5E1" font-size="13">• Transactional Outbox (EIP VI)</text>
+  <text x="1536" y="330" fill="#CBD5E1" font-size="13">• Pub-Sub (EIP II) → Cache / Index</text>
+  <text x="1536" y="352" fill="#CBD5E1" font-size="13">• Wire Tap (EIP VII) → Ops &amp; BI</text>
+
+  <!-- SWIMLANE 2: PATH B — INTERACTIVE HMI / EDGE CLIENTS (y=414..624) -->
+  <rect x="60" y="414" width="1800" height="210" rx="10" fill="#102133" stroke="#34D5EB" stroke-width="1.5"/>
+  <text x="86" y="444" fill="#34D5EB" font-size="15" font-weight="700" letter-spacing="1.4">PATH B · INTERACTIVE HMI / EDGE CLIENTS (LIVE DASHBOARD READS &amp; EXCEPTION REROUTES)</text>
+
+  <!-- B1 -->
+  <rect x="86" y="460" width="318" height="146" rx="8" fill="#13263A" stroke="#34D5EB" stroke-width="1.3"/>
+  <text x="104" y="486" fill="#34D5EB" font-size="13" font-weight="700">1. HUMAN ACTORS</text>
+  <text x="104" y="512" fill="#F8FAFC" font-size="15" font-weight="600">Web / Mobile / CLI Callers</text>
+  <text x="104" y="536" fill="#CBD5E1" font-size="13">• Low-latency dashboard queries</text>
+  <text x="104" y="558" fill="#CBD5E1" font-size="13">• Reroute w/ Idempotency-Key</text>
+  <text x="104" y="580" fill="#CBD5E1" font-size="13">• Optimistic If-Match version</text>
+  <line x1="404" y1="533" x2="438" y2="533" stroke="#34D5EB" stroke-width="2" marker-end="url(#arrow-cyan)"/>
+
+  <!-- B2 -->
+  <rect x="444" y="460" width="318" height="146" rx="8" fill="#13263A" stroke="#34D5EB" stroke-width="1.3"/>
+  <text x="462" y="486" fill="#34D5EB" font-size="13" font-weight="700">2. EDGE LAYER (HMI)</text>
+  <text x="462" y="512" fill="#F8FAFC" font-size="15" font-weight="600">TLS Termination &amp; AuthN</text>
+  <text x="462" y="536" fill="#CBD5E1" font-size="13">• DNS · CDN · WAF · L7 LB</text>
+  <text x="462" y="558" fill="#CBD5E1" font-size="13">• OIDC/JWT token validation</text>
+  <text x="462" y="580" fill="#CBD5E1" font-size="13">• Per-tenant interactive quotas</text>
+  <line x1="762" y1="533" x2="796" y2="533" stroke="#34D5EB" stroke-width="2" marker-end="url(#arrow-cyan)"/>
+
+  <!-- B3 -->
+  <rect x="802" y="460" width="318" height="146" rx="8" fill="#13263A" stroke="#34D5EB" stroke-width="1.3"/>
+  <text x="820" y="486" fill="#34D5EB" font-size="13" font-weight="700">3. HMI BFF BOUNDARY</text>
+  <text x="820" y="512" fill="#F8FAFC" font-size="15" font-weight="600">Read Split &amp; Command Gate</text>
+  <text x="820" y="536" fill="#CBD5E1" font-size="13">• Reads → Derived Cache / Index</text>
+  <text x="820" y="558" fill="#CBD5E1" font-size="13">• RBAC check + Command (EIP III)</text>
+  <text x="820" y="580" fill="#CBD5E1" font-size="13">• Attaches Correlation Identifier</text>
+  <line x1="1120" y1="533" x2="1154" y2="533" stroke="#34D5EB" stroke-width="2" marker-end="url(#arrow-cyan)"/>
+
+  <!-- B4 -->
+  <rect x="1160" y="460" width="318" height="146" rx="8" fill="#122B28" stroke="#22C55E" stroke-width="1.3"/>
+  <text x="1178" y="486" fill="#4ADE80" font-size="13" font-weight="700">4. FUNCTIONAL CORE</text>
+  <text x="1178" y="512" fill="#F8FAFC" font-size="15" font-weight="600">Static-Stability Mutation</text>
+  <text x="1178" y="536" fill="#D1FAE5" font-size="13">• Local cached Control Policy</text>
+  <text x="1178" y="558" fill="#D1FAE5" font-size="13">• CAS version guard (409 on race)</text>
+  <text x="1178" y="580" fill="#D1FAE5" font-size="13">• Atomic DB + Outbox emit</text>
+  <line x1="1478" y1="533" x2="1512" y2="533" stroke="#4ADE80" stroke-width="2" marker-end="url(#arrow-green)"/>
+
+  <!-- B5 -->
+  <rect x="1518" y="460" width="318" height="146" rx="8" fill="#241E17" stroke="#F59E0B" stroke-width="1.3"/>
+  <text x="1536" y="486" fill="#FBBF24" font-size="13" font-weight="700">5. M2M EGRESS ADAPTER</text>
+  <text x="1536" y="512" fill="#F8FAFC" font-size="15" font-weight="600">Circuit-Broken Dispatch</text>
+  <text x="1536" y="536" fill="#FDE68A" font-size="13">• Content-Based Router (EIP IV)</text>
+  <text x="1536" y="558" fill="#FDE68A" font-size="13">• Bounded timeout + breaker</text>
+  <text x="1536" y="580" fill="#FDE68A" font-size="13">• Return Address → Path A ack</text>
+
+  <!-- SWIMLANE 3: PATH C — INTERNAL TRIGGERS & CONTROL PLANE (y=642..852) -->
+  <rect x="60" y="642" width="1800" height="210" rx="10" fill="#151A2E" stroke="#A78BFA" stroke-width="1.5"/>
+  <text x="86" y="672" fill="#C4B5FD" font-size="15" font-weight="700" letter-spacing="1.4">PATH C · SCHEDULED INTERNAL WORKFLOWS &amp; CONTROL PLANE GOVERNANCE</text>
+
+  <!-- C1 -->
+  <rect x="86" y="688" width="318" height="146" rx="8" fill="#1A1F38" stroke="#A78BFA" stroke-width="1.3"/>
+  <text x="104" y="714" fill="#C4B5FD" font-size="13" font-weight="700">1. INTERNAL TRIGGERS</text>
+  <text x="104" y="740" fill="#F8FAFC" font-size="15" font-weight="600">Schedules &amp; State Sweeps</text>
+  <text x="104" y="764" fill="#DDD6FE" font-size="13">• 5m SLA-breach sweeper</text>
+  <text x="104" y="786" fill="#DDD6FE" font-size="13">• Nightly carrier settlement</text>
+  <text x="104" y="808" fill="#C4B5FD" font-size="13" font-weight="600">• Bypasses Public Edge Layer</text>
+  <line x1="404" y1="761" x2="438" y2="761" stroke="#A78BFA" stroke-width="2" marker-end="url(#arrow-violet)"/>
+
+  <!-- C2 -->
+  <rect x="444" y="688" width="318" height="146" rx="8" fill="#1A1F38" stroke="#A78BFA" stroke-width="1.3"/>
+  <text x="462" y="714" fill="#C4B5FD" font-size="13" font-weight="700">2. FENCED SCHEDULER</text>
+  <text x="462" y="740" fill="#F8FAFC" font-size="15" font-weight="600">Split-Brain Safe Dispatch</text>
+  <text x="462" y="764" fill="#DDD6FE" font-size="13">• Leader lease + monotonic epoch</text>
+  <text x="462" y="786" fill="#DDD6FE" font-size="13">• Deterministic period key</text>
+  <text x="462" y="808" fill="#DDD6FE" font-size="13">• Private mesh workload identity</text>
+  <line x1="762" y1="761" x2="796" y2="761" stroke="#A78BFA" stroke-width="2" marker-end="url(#arrow-violet)"/>
+
+  <!-- C3 -->
+  <rect x="802" y="688" width="318" height="146" rx="8" fill="#1A1F38" stroke="#A78BFA" stroke-width="1.3"/>
+  <text x="820" y="714" fill="#C4B5FD" font-size="13" font-weight="700">3. PROCESS MANAGER</text>
+  <text x="820" y="740" fill="#F8FAFC" font-size="15" font-weight="600">Durable Saga &amp; Batching</text>
+  <text x="820" y="764" fill="#DDD6FE" font-size="13">• Process Manager (EIP IV)</text>
+  <text x="820" y="786" fill="#DDD6FE" font-size="13">• Splitter + Aggregator chunks</text>
+  <text x="820" y="808" fill="#DDD6FE" font-size="13">• Sink-validated fencing token</text>
+  <line x1="1120" y1="761" x2="1154" y2="761" stroke="#F59E0B" stroke-width="2" marker-end="url(#arrow-amber)"/>
+
+  <!-- C4 -->
+  <rect x="1160" y="688" width="318" height="146" rx="8" fill="#241E17" stroke="#F59E0B" stroke-width="1.3"/>
+  <text x="1178" y="714" fill="#FBBF24" font-size="13" font-weight="700">4. CONTROL PLANE (ADMIN)</text>
+  <text x="1178" y="740" fill="#F8FAFC" font-size="15" font-weight="600">Policy &amp; Carrier Override</text>
+  <text x="1178" y="764" fill="#FDE68A" font-size="13">• Operator pauses degraded carrier</text>
+  <text x="1178" y="786" fill="#FDE68A" font-size="13">• Versioned write → Config Store</text>
+  <text x="1178" y="808" fill="#FDE68A" font-size="13">• Broadcasts Control Bus (EIP VII)</text>
+  <line x1="1478" y1="761" x2="1512" y2="761" stroke="#4ADE80" stroke-width="2" marker-end="url(#arrow-green)"/>
+
+  <!-- C5 -->
+  <rect x="1518" y="688" width="318" height="146" rx="8" fill="#122B28" stroke="#22C55E" stroke-width="1.3"/>
+  <text x="1536" y="714" fill="#4ADE80" font-size="13" font-weight="700">5. DATA PLANE ADOPTION</text>
+  <text x="1536" y="740" fill="#F8FAFC" font-size="15" font-weight="600">Hot Snapshot Convergence</text>
+  <text x="1536" y="764" fill="#D1FAE5" font-size="13">• Workers swap immutable snapshot</text>
+  <text x="1536" y="786" fill="#D1FAE5" font-size="13">• Zero restarts; clean drain</text>
+  <text x="1536" y="808" fill="#D1FAE5" font-size="13">• Poison jobs → DLQ + SLO alert</text>
+
+  <!-- BOTTOM BAND: REVERSE FAILURE AUDIT (y=874..998) -->
+  <rect x="60" y="874" width="1800" height="124" rx="10" fill="#13263A" stroke="#2B4C70" stroke-width="1.5"/>
+  <text x="86" y="902" fill="#FBBF24" font-size="14" font-weight="700" letter-spacing="1.4">BIDIRECTIONAL REVERSE FAILURE AUDIT · CONCURRENT PATH COLLISION DEFENSES</text>
+
+  <rect x="86" y="916" width="424" height="68" rx="6" fill="#1A2C40" stroke="#F59E0B" stroke-width="1.1"/>
+  <text x="102" y="938" fill="#FBBF24" font-size="13" font-weight="700">1. Webhook Storm vs. HMI Reroute</text>
+  <text x="102" y="958" fill="#CBD5E1" font-size="12">Per-partner edge quotas + async fast-ack isolate HMI pools;</text>
+  <text x="102" y="974" fill="#CBD5E1" font-size="12">Idempotent Receiver + CAS version reject stale races.</text>
+
+  <rect x="528" y="916" width="424" height="68" rx="6" fill="#1A2C40" stroke="#22C55E" stroke-width="1.1"/>
+  <text x="544" y="938" fill="#4ADE80" font-size="13" font-weight="700">2. Control Plane Outage at Peak Load</text>
+  <text x="544" y="958" fill="#CBD5E1" font-size="12">Data Plane serves cached policy snapshots cleanly (static</text>
+  <text x="544" y="974" fill="#CBD5E1" font-size="12">stability); Control Plane fails closed for new admin edits.</text>
+
+  <rect x="970" y="916" width="424" height="68" rx="6" fill="#1A2C40" stroke="#A78BFA" stroke-width="1.1"/>
+  <text x="986" y="938" fill="#C4B5FD" font-size="13" font-weight="700">3. Scheduler Split-Brain / GC Pause</text>
+  <text x="986" y="958" fill="#CBD5E1" font-size="12">Authoritative settlement sink validates monotonic epoch</text>
+  <text x="986" y="974" fill="#CBD5E1" font-size="12">and period key, dropping duplicate writes atomically.</text>
+
+  <rect x="1412" y="916" width="424" height="68" rx="6" fill="#1A2C40" stroke="#34D5EB" stroke-width="1.1"/>
+  <text x="1428" y="938" fill="#34D5EB" font-size="13" font-weight="700">4. Downstream Carrier Egress Hang</text>
+  <text x="1428" y="958" fill="#CBD5E1" font-size="12">M2M circuit breaker trips on timeout budget; bounded</text>
+  <text x="1428" y="974" fill="#CBD5E1" font-size="12">queue routes retries to DLQ; Control Bus pauses partner.</text>
+
+  <!-- Footer -->
+  <text x="60" y="1036" fill="#64748B" font-size="14">wiki.eiakoji.me · System Design Series IV · Explicit EIP Parts I–VIII seam mapping across concurrent multi-ingress execution paths.</text>
+</svg>

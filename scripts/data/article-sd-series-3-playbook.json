@@ -74,6 +74,12 @@
           "_key": "nav-sd-3",
           "title": "Series III: Applied System Design Playbook & Exercises",
           "status": "current"
+        },
+        {
+          "_key": "nav-sd-4",
+          "title": "Series IV: Workload-Agnostic Reference Template & Execution Paths",
+          "href": "/articles/system-design-series-4-reference-template/",
+          "status": "completed"
         }
       ]
     },
@@ -636,7 +642,7 @@
           "_key": "p-cadence-s1",
           "_type": "span",
           "marks": [],
-          "text": "Follow a repeating weekly interleaving cadence across the full three-series curriculum: Study one Root Domain (Series I) → Derive its anchored Archetypes (Series II) → Execute a representative Tier B timed exercise (Series III) → Run a Tier C rubric audit and re-drill the single weakest seam. Keep Data Structures & Algorithms preparation on an independent complementary schedule so architectural reasoning sessions remain focused on physical constraints, invariants, and system trade-offs."
+          "text": "Follow a repeating weekly interleaving cadence across the four-part curriculum: Study one Root Domain (Series I) → Derive its anchored Archetypes (Series II) → Execute a representative Tier B timed exercise and Tier C rubric audit (Series III) → Place and trace every initiation plane, Edge gate, M2M seam, and Control/Data boundary on the Workload-Agnostic Reference Template (Series IV). Keep Data Structures & Algorithms preparation on an independent complementary schedule so architectural reasoning sessions remain focused on physical constraints, invariants, and system trade-offs."
         }
       ]
     }

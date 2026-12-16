@@ -1,0 +1,228 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow-cyan" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,1 L9,5 L0,9 Z" fill="#34D5EB"/>
+    </marker>
+    <marker id="arrow-cyan-start" markerWidth="10" markerHeight="10" refX="2" refY="5" orient="auto">
+      <path d="M9,1 L0,5 L9,9 Z" fill="#34D5EB"/>
+    </marker>
+    <marker id="arrow-amber" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,1 L9,5 L0,9 Z" fill="#F59E0B"/>
+    </marker>
+    <marker id="arrow-amber-start" markerWidth="10" markerHeight="10" refX="2" refY="5" orient="auto">
+      <path d="M9,1 L0,5 L9,9 Z" fill="#F59E0B"/>
+    </marker>
+    <marker id="arrow-violet" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,1 L9,5 L0,9 Z" fill="#A78BFA"/>
+    </marker>
+    <marker id="arrow-green" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,1 L9,5 L0,9 Z" fill="#4ADE80"/>
+    </marker>
+    <marker id="arrow-green-start" markerWidth="10" markerHeight="10" refX="2" refY="5" orient="auto">
+      <path d="M9,1 L0,5 L9,9 Z" fill="#4ADE80"/>
+    </marker>
+    <marker id="arrow-slate" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+      <path d="M0,0.5 L6.5,3.5 L0,6.5 Z" fill="#64748B"/>
+    </marker>
+    <marker id="arrow-slate-start" markerWidth="7" markerHeight="7" refX="1" refY="3.5" orient="auto">
+      <path d="M6.5,0.5 L0,3.5 L6.5,6.5 Z" fill="#64748B"/>
+    </marker>
+    <marker id="arrow-amber-sm" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+      <path d="M0,0.5 L6.5,3.5 L0,6.5 Z" fill="#F59E0B"/>
+    </marker>
+    <marker id="arrow-amber-sm-start" markerWidth="7" markerHeight="7" refX="1" refY="3.5" orient="auto">
+      <path d="M6.5,0.5 L0,3.5 L6.5,6.5 Z" fill="#F59E0B"/>
+    </marker>
+    <marker id="arrow-green-sm" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+      <path d="M0,0.5 L6.5,3.5 L0,6.5 Z" fill="#4ADE80"/>
+    </marker>
+    <marker id="arrow-green-sm-start" markerWidth="7" markerHeight="7" refX="1" refY="3.5" orient="auto">
+      <path d="M6.5,0.5 L0,3.5 L6.5,6.5 Z" fill="#4ADE80"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1920" height="1080" fill="#0D1B2A"/>
+  <rect x="24" y="24" width="1872" height="1032" rx="12" fill="none" stroke="#1E3A5F" stroke-width="2"/>
+
+  <!-- Header -->
+  <text x="60" y="68" fill="#34D5EB" font-size="16" font-weight="700" letter-spacing="2">SYSTEM DESIGN SERIES IV / WORKLOAD-AGNOSTIC REFERENCE TEMPLATE &amp; EXECUTION PATHS</text>
+  <text x="60" y="110" fill="#F8FAFC" font-size="36" font-weight="700">Workload-Agnostic System Design Reference Template</text>
+  <text x="60" y="138" fill="#94A3B8" font-size="18">Explicit initiation planes, perimeter edge admission, Control vs. Data Plane static stability, and bounded operational seams.</text>
+
+  <!-- BAND 1: DESIGN DRIVERS (y=154..206) -->
+  <rect x="60" y="154" width="1800" height="52" rx="8" fill="#13263A" stroke="#34D5EB" stroke-width="1.5"/>
+  <text x="960" y="176" text-anchor="middle" fill="#34D5EB" font-size="14" font-weight="700" letter-spacing="1.6">DESIGN DRIVERS (GOVERNING CONSTRAINT ENVELOPE)</text>
+  <text x="960" y="197" text-anchor="middle" fill="#E2E8F0" font-size="15">Business Goals  ·  Functional Requirements  ·  Physical &amp; Regulatory Constraints  ·  Quality Attributes (Reliability, Scale, Latency, Freshness, Security, Cost)</text>
+
+  <!-- BAND 2: CLIENTS & INITIATION PLANES (y=220..294) -->
+  <!-- Human Actors -->
+  <rect x="60" y="220" width="580" height="74" rx="8" fill="#13263A" stroke="#34D5EB" stroke-width="1.5"/>
+  <text x="350" y="248" text-anchor="middle" fill="#34D5EB" font-size="15" font-weight="700" letter-spacing="1.2">HUMAN ACTORS &amp; INTERACTIVE CLIENTS</text>
+  <text x="350" y="274" text-anchor="middle" fill="#CBD5E1" font-size="15">Users (Web · Mobile · CLI)  ·  Operators  ·  Admins  ·  Client Services</text>
+
+  <!-- Internal Triggers -->
+  <rect x="670" y="220" width="580" height="74" rx="8" fill="#1A1F38" stroke="#A78BFA" stroke-width="1.5"/>
+  <text x="960" y="248" text-anchor="middle" fill="#C4B5FD" font-size="15" font-weight="700" letter-spacing="1.2">INTERNAL TRIGGERS (INTERNAL INITIATION)</text>
+  <text x="960" y="274" text-anchor="middle" fill="#DDD6FE" font-size="15">Schedules  ·  Domain Events  ·  State Changes  ·  Async Job Processors</text>
+
+  <!-- External Systems -->
+  <rect x="1280" y="220" width="580" height="74" rx="8" fill="#241E17" stroke="#F59E0B" stroke-width="1.5"/>
+  <text x="1570" y="248" text-anchor="middle" fill="#FBBF24" font-size="15" font-weight="700" letter-spacing="1.2">EXTERNAL SYSTEMS (M2M PEERS)</text>
+  <text x="1570" y="274" text-anchor="middle" fill="#FDE68A" font-size="15">Data Sources · Data Sinks · Event Producers/Consumers · Capability Providers</text>
+
+  <!-- Connectors: Initiators -> Edge -->
+  <line x1="350" y1="294" x2="350" y2="314" stroke="#34D5EB" stroke-width="2" marker-end="url(#arrow-cyan)"/>
+  <line x1="1570" y1="296" x2="1570" y2="316" stroke="#F59E0B" stroke-width="2" marker-start="url(#arrow-amber-sm-start)" marker-end="url(#arrow-amber-sm)"/>
+
+  <!-- BAND 3: EDGE LAYER (y=318..384) WITH CENTER INTERNAL BYPASS -->
+  <!-- Left Edge: HMI Perimeter -->
+  <rect x="60" y="318" width="760" height="66" rx="8" fill="#10253A" stroke="#34D5EB" stroke-width="1.4"/>
+  <text x="440" y="344" text-anchor="middle" fill="#34D5EB" font-size="14" font-weight="700" letter-spacing="1.3">EDGE LAYER · CLIENT PERIMETER</text>
+  <text x="440" y="368" text-anchor="middle" fill="#CBD5E1" font-size="14">DNS · CDN · WAF · L4/L7 LB · API Gateway · OIDC/JWT Auth · Per-Tenant Rate Limiting</text>
+
+  <!-- Right Edge: M2M Perimeter -->
+  <rect x="1100" y="318" width="760" height="66" rx="8" fill="#1F1B16" stroke="#F59E0B" stroke-width="1.4"/>
+  <text x="1480" y="344" text-anchor="middle" fill="#FBBF24" font-size="14" font-weight="700" letter-spacing="1.3">EDGE LAYER · M2M INGRESS &amp; EGRESS PERIMETER</text>
+  <text x="1480" y="368" text-anchor="middle" fill="#FDE68A" font-size="14">DNS · WAF · L7 Proxy · mTLS / HMAC Verification · Per-Partner Quotas · Egress Gateway</text>
+
+  <!-- Center Bypass Arrow: Internal Triggers straight into Execution & Coordination -->
+  <line x1="960" y1="294" x2="960" y2="424" stroke="#A78BFA" stroke-width="2.2" stroke-dasharray="6,4" marker-end="url(#arrow-violet)"/>
+  <rect x="846" y="336" width="228" height="30" rx="15" fill="#1A1F38" stroke="#A78BFA" stroke-width="1.2"/>
+  <text x="960" y="356" text-anchor="middle" fill="#DDD6FE" font-size="13" font-weight="600">Bypasses Public Edge</text>
+
+  <!-- SYSTEM BOUNDARY (OUR SYSTEM) (y=404..1006) -->
+  <rect x="46" y="404" width="1828" height="602" rx="12" fill="#0F1F30" fill-opacity="0.72" stroke="#38BDF8" stroke-width="1.8" stroke-dasharray="10,6"/>
+  <rect x="68" y="391" width="306" height="26" rx="5" fill="#0D1B2A" stroke="#38BDF8" stroke-width="1.2"/>
+  <text x="221" y="409" text-anchor="middle" fill="#7DD3FC" font-size="13" font-weight="700" letter-spacing="1.4">SYSTEM BOUNDARY (OUR SYSTEM)</text>
+
+  <!-- Connectors: Edge -> Boundary Interfaces -->
+  <line x1="460" y1="384" x2="460" y2="424" stroke="#34D5EB" stroke-width="2" marker-end="url(#arrow-cyan)"/>
+  <line x1="1570" y1="386" x2="1570" y2="426" stroke="#F59E0B" stroke-width="2" marker-start="url(#arrow-amber-sm-start)" marker-end="url(#arrow-amber-sm)"/>
+
+  <!-- ROW A: BOUNDARY INTERFACES & COORDINATION (y=428..524) -->
+  <!-- HMI -->
+  <rect x="68" y="428" width="570" height="96" rx="8" fill="#13263A" stroke="#34D5EB" stroke-width="1.5"/>
+  <text x="353" y="454" text-anchor="middle" fill="#34D5EB" font-size="15" font-weight="700" letter-spacing="1.1">HUMAN-FACING INTERFACE (HMI)</text>
+  <text x="353" y="480" text-anchor="middle" fill="#E2E8F0" font-size="14">Web / Mobile / CLI BFFs  ·  Request / Response  ·  Session &amp; RBAC</text>
+  <text x="353" y="504" text-anchor="middle" fill="#94A3B8" font-size="13">View shaping · Read degradation · Stateless (no authoritative storage)</text>
+
+  <!-- Execution & Coordination -->
+  <rect x="675" y="428" width="570" height="96" rx="8" fill="#1A1F38" stroke="#A78BFA" stroke-width="1.5"/>
+  <text x="960" y="454" text-anchor="middle" fill="#C4B5FD" font-size="15" font-weight="700" letter-spacing="1.1">EXECUTION &amp; COORDINATION</text>
+  <text x="960" y="480" text-anchor="middle" fill="#EDE9FE" font-size="14">Scheduler  ·  Event Handlers  ·  Workflow / Saga Orchestration  ·  Workers</text>
+  <text x="960" y="504" text-anchor="middle" fill="#A5B4FC" font-size="13">Fenced leases · Durable queues · Backpressure · Dead Letter Channels</text>
+
+  <!-- M2M -->
+  <rect x="1282" y="428" width="570" height="96" rx="8" fill="#241E17" stroke="#F59E0B" stroke-width="1.5"/>
+  <text x="1567" y="454" text-anchor="middle" fill="#FBBF24" font-size="15" font-weight="700" letter-spacing="1.1">SYSTEM-TO-SYSTEM INTERFACE (M2M)</text>
+  <text x="1567" y="480" text-anchor="middle" fill="#FEF3C7" font-size="14">Ingress / Egress  ·  Provider Adapters  ·  Webhooks  ·  Event Channels</text>
+  <text x="1567" y="504" text-anchor="middle" fill="#FCD34D" font-size="13">Anti-Corruption Layer (ACL) · Fast-ack ingestion · Egress circuit breakers</text>
+
+  <!-- Horizontal link between Coordination and M2M -->
+  <line x1="1249" y1="476" x2="1278" y2="476" stroke="#F59E0B" stroke-width="1.8" marker-start="url(#arrow-amber-start)" marker-end="url(#arrow-amber)"/>
+
+  <!-- Connectors: Row A -> Row B (y=524..556) -->
+  <!-- HMI -> Control Plane (Operators/Admin) -->
+  <line x1="260" y1="524" x2="260" y2="552" stroke="#F59E0B" stroke-width="1.8" marker-end="url(#arrow-amber)"/>
+  <!-- HMI -> Functional Core -->
+  <path d="M 480 524 L 480 540 L 820 540 L 820 552" fill="none" stroke="#34D5EB" stroke-width="1.8" marker-end="url(#arrow-cyan)"/>
+  <!-- Execution & Coordination -> Functional Core -->
+  <line x1="960" y1="524" x2="960" y2="552" stroke="#A78BFA" stroke-width="1.8" marker-end="url(#arrow-violet)"/>
+  <!-- M2M <-> Functional Core -->
+  <line x1="1567" y1="528" x2="1567" y2="552" stroke="#F59E0B" stroke-width="1.8" marker-start="url(#arrow-amber-start)" marker-end="url(#arrow-amber)"/>
+
+  <!-- ROW B: CONTROL PLANE vs. FUNCTIONAL CORE / DATA PLANE (y=556..706) -->
+  <!-- Control Plane -->
+  <rect x="68" y="556" width="540" height="150" rx="8" fill="#221C16" stroke="#F59E0B" stroke-width="1.6"/>
+  <text x="338" y="582" text-anchor="middle" fill="#FBBF24" font-size="15" font-weight="700" letter-spacing="1.1">CONTROL PLANE (CONFIGURE &amp; MANAGE)</text>
+  <rect x="88" y="596" width="242" height="36" rx="6" fill="#2E251B" stroke="#D97706" stroke-width="1.1"/>
+  <text x="209" y="619" text-anchor="middle" fill="#FEF3C7" font-size="14" font-weight="600">Configuration</text>
+  <rect x="346" y="596" width="242" height="36" rx="6" fill="#2E251B" stroke="#D97706" stroke-width="1.1"/>
+  <text x="467" y="619" text-anchor="middle" fill="#FEF3C7" font-size="14" font-weight="600">Policies &amp; Quotas</text>
+  <rect x="88" y="642" width="242" height="36" rx="6" fill="#2E251B" stroke="#D97706" stroke-width="1.1"/>
+  <text x="209" y="665" text-anchor="middle" fill="#FEF3C7" font-size="14" font-weight="600">Lifecycle &amp; Rollouts</text>
+  <rect x="346" y="642" width="242" height="36" rx="6" fill="#2E251B" stroke="#D97706" stroke-width="1.1"/>
+  <text x="467" y="665" text-anchor="middle" fill="#FEF3C7" font-size="14" font-weight="600">Administration</text>
+  <text x="338" y="698" text-anchor="middle" fill="#FCD34D" font-size="12">Low QPS · Strong consistency · Fails closed on partition</text>
+
+  <!-- Plane Separation Connector (x=608..742) -->
+  <line x1="614" y1="631" x2="736" y2="631" stroke="#4ADE80" stroke-width="2" stroke-dasharray="5,4" marker-start="url(#arrow-green-start)" marker-end="url(#arrow-green)"/>
+  <rect x="615" y="593" width="120" height="30" rx="5" fill="#0F1F30"/>
+  <text x="675" y="606" text-anchor="middle" fill="#4ADE80" font-size="12" font-weight="700">Async Snapshots</text>
+  <text x="675" y="621" text-anchor="middle" fill="#94A3B8" font-size="11">Control Bus</text>
+  <text x="675" y="652" text-anchor="middle" fill="#86EFAC" font-size="11" font-weight="600">Static Stability</text>
+  <text x="675" y="667" text-anchor="middle" fill="#94A3B8" font-size="11">(0 CP hot RPCs)</text>
+
+  <!-- Functional Core / Data Plane -->
+  <rect x="742" y="556" width="1110" height="150" rx="8" fill="#122B28" stroke="#22C55E" stroke-width="1.6"/>
+  <text x="1297" y="582" text-anchor="middle" fill="#4ADE80" font-size="15" font-weight="700" letter-spacing="1.1">FUNCTIONAL CORE / DATA PLANE (PROCESS &amp; EXECUTE)</text>
+
+  <rect x="764" y="596" width="524" height="44" rx="6" fill="#173834" stroke="#22C55E" stroke-width="1.1"/>
+  <text x="782" y="616" fill="#D1FAE5" font-size="14" font-weight="700">Business Services</text>
+  <text x="782" y="633" fill="#94A3B8" font-size="12">Core domain invariants · Conditional mutations · Transactional Outbox</text>
+
+  <rect x="1306" y="596" width="524" height="44" rx="6" fill="#173834" stroke="#22C55E" stroke-width="1.1"/>
+  <text x="1324" y="616" fill="#D1FAE5" font-size="14" font-weight="700">Domain Subsystems (Fractal / Recursive)</text>
+  <text x="1324" y="633" fill="#94A3B8" font-size="12">Bounded contexts · Exclusive state ownership · Peer M2M interfaces</text>
+
+  <rect x="764" y="648" width="524" height="44" rx="6" fill="#173834" stroke="#22C55E" stroke-width="1.1"/>
+  <text x="782" y="668" fill="#D1FAE5" font-size="14" font-weight="700">Processing Workers</text>
+  <text x="782" y="685" fill="#94A3B8" font-size="12">Competing consumers · Idempotent receivers · Derived projection updates</text>
+
+  <rect x="1306" y="648" width="524" height="44" rx="6" fill="#173834" stroke="#22C55E" stroke-width="1.1"/>
+  <text x="1324" y="668" fill="#D1FAE5" font-size="14" font-weight="700">Workflow Execution</text>
+  <text x="1324" y="685" fill="#94A3B8" font-size="12">Durable Sagas · Compensating actions · Fenced state transitions</text>
+
+  <!-- Connectors: Row B <-> Row C -->
+  <line x1="338" y1="708" x2="338" y2="724" stroke="#F59E0B" stroke-width="1.8" marker-start="url(#arrow-amber-sm-start)" marker-end="url(#arrow-amber-sm)"/>
+  <line x1="1297" y1="708" x2="1297" y2="724" stroke="#4ADE80" stroke-width="1.8" marker-start="url(#arrow-green-sm-start)" marker-end="url(#arrow-green-sm)"/>
+
+  <!-- ROW C: DATA & STATE MANAGEMENT (y=726..798) -->
+  <rect x="68" y="726" width="1784" height="72" rx="8" fill="#13263A" stroke="#38BDF8" stroke-width="1.4"/>
+  <text x="90" y="747" fill="#34D5EB" font-size="13" font-weight="700" letter-spacing="1.3">DATA &amp; STATE MANAGEMENT (AUTHORITATIVE TRUTH VS. REBUILDABLE VIEWS)</text>
+
+  <rect x="90" y="756" width="334" height="32" rx="5" fill="#1A324B" stroke="#F59E0B" stroke-width="1.1"/>
+  <text x="257" y="777" text-anchor="middle" fill="#FEF3C7" font-size="13" font-weight="600">Configuration (Control State)</text>
+
+  <rect x="441" y="756" width="334" height="32" rx="5" fill="#1A324B" stroke="#22C55E" stroke-width="1.1"/>
+  <text x="608" y="777" text-anchor="middle" fill="#D1FAE5" font-size="13" font-weight="600">Databases (Authoritative OLTP)</text>
+
+  <rect x="792" y="756" width="334" height="32" rx="5" fill="#1A324B" stroke="#34D5EB" stroke-width="1.1"/>
+  <text x="959" y="777" text-anchor="middle" fill="#E2E8F0" font-size="13" font-weight="600">Caches (Ephemeral Read Tier)</text>
+
+  <rect x="1143" y="756" width="334" height="32" rx="5" fill="#1A324B" stroke="#34D5EB" stroke-width="1.1"/>
+  <text x="1310" y="777" text-anchor="middle" fill="#E2E8F0" font-size="13" font-weight="600">Object Storage (Blobs &amp; Archive)</text>
+
+  <rect x="1494" y="756" width="336" height="32" rx="5" fill="#1A324B" stroke="#A78BFA" stroke-width="1.1"/>
+  <text x="1662" y="777" text-anchor="middle" fill="#EDE9FE" font-size="13" font-weight="600">Indexes (Search · Geo · Graph · Vector)</text>
+
+  <!-- Connectors: Row C <-> Row D -->
+  <line x1="508" y1="800" x2="508" y2="814" stroke="#64748B" stroke-width="1.6" marker-start="url(#arrow-slate-start)" marker-end="url(#arrow-slate)"/>
+  <line x1="1412" y1="800" x2="1412" y2="814" stroke="#64748B" stroke-width="1.6" marker-start="url(#arrow-slate-start)" marker-end="url(#arrow-slate)"/>
+
+  <!-- ROW D: INFRASTRUCTURE FOUNDATION (y=816..866) -->
+  <rect x="68" y="816" width="1784" height="50" rx="8" fill="#102133" stroke="#334E6E" stroke-width="1.4"/>
+  <text x="960" y="837" text-anchor="middle" fill="#94A3B8" font-size="13" font-weight="700" letter-spacing="1.4">INFRASTRUCTURE FOUNDATION</text>
+  <text x="960" y="856" text-anchor="middle" fill="#CBD5E1" font-size="14">Compute  ·  Networking (Private Mesh &amp; Blast-Radius Cells)  ·  Storage  ·  Runtime (Cloud / On-Prem / Hybrid)</text>
+
+  <!-- Connectors: Row D <-> Row E -->
+  <line x1="508" y1="868" x2="508" y2="882" stroke="#64748B" stroke-width="1.6" marker-start="url(#arrow-slate-start)" marker-end="url(#arrow-slate)"/>
+  <line x1="1412" y1="868" x2="1412" y2="882" stroke="#64748B" stroke-width="1.6" marker-start="url(#arrow-slate-start)" marker-end="url(#arrow-slate)"/>
+
+  <!-- ROW E: OBSERVABILITY & OPERATIONS | ANALYTICS & INSIGHTS (y=884..942) -->
+  <rect x="68" y="884" width="876" height="58" rx="8" fill="#13263A" stroke="#34D5EB" stroke-width="1.4"/>
+  <text x="506" y="908" text-anchor="middle" fill="#34D5EB" font-size="14" font-weight="700" letter-spacing="1.2">OBSERVABILITY &amp; OPERATIONS</text>
+  <text x="506" y="930" text-anchor="middle" fill="#CBD5E1" font-size="14">Metrics · Logs · Traces · Alerts · SLOs  (Non-blocking out-of-band telemetry)</text>
+
+  <rect x="976" y="884" width="876" height="58" rx="8" fill="#13263A" stroke="#22C55E" stroke-width="1.4"/>
+  <text x="1414" y="908" text-anchor="middle" fill="#4ADE80" font-size="14" font-weight="700" letter-spacing="1.2">ANALYTICS &amp; INSIGHTS</text>
+  <text x="1414" y="930" text-anchor="middle" fill="#CBD5E1" font-size="14">Data Processing · Reporting · BI  (Decoupled CDC / Event-Log consumers)</text>
+
+  <!-- ROW F: CROSS-CUTTING CONCERNS (y=954..994) -->
+  <rect x="68" y="954" width="1784" height="40" rx="7" fill="#182C42" stroke="#475569" stroke-width="1.3"/>
+  <text x="960" y="979" text-anchor="middle" fill="#E2E8F0" font-size="14" font-weight="600"><tspan fill="#34D5EB" font-weight="700" letter-spacing="1.2">CROSS-CUTTING CONCERNS:  </tspan>Security  ·  Reliability  ·  Scalability  ·  Performance  ·  Consistency  ·  Governance  ·  Maintainability  ·  Cost</text>
+
+  <!-- Footer -->
+  <text x="60" y="1036" fill="#64748B" font-size="14">wiki.eiakoji.me · System Design Series IV · Workload-Agnostic Reference Template &amp; Execution Paths.</text>
+</svg>
